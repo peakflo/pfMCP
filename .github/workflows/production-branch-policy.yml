@@ -1,0 +1,32 @@
+name: Production branch policy
+
+on:
+  pull_request_target:
+    branches:
+      - production
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+permissions: {}
+
+jobs:
+  source-branch:
+    name: Require main source branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate pull request source
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [[ "${HEAD_REPOSITORY}" != "${REPOSITORY}" || "${HEAD_BRANCH}" != "${DEFAULT_BRANCH}" ]]; then
+            echo "Production pull requests must come from ${REPOSITORY}:${DEFAULT_BRANCH}."
+            exit 1
+          fi
+
+          echo "Source branch is ${REPOSITORY}:${DEFAULT_BRANCH}."
