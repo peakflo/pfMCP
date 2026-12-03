@@ -1,0 +1,1559 @@
+{
+  "ahrefs": {
+    "read": [
+      "anchors",
+      "backlinks",
+      "backlinks_stats",
+      "best_by_external_links",
+      "best_by_internal_links",
+      "broken_backlinks",
+      "domain_rating",
+      "domain_rating_history",
+      "keywords_history",
+      "keywords_overview",
+      "linked_domains",
+      "matching_terms",
+      "metrics",
+      "metrics_by_country",
+      "metrics_history",
+      "organic_competitors",
+      "organic_keywords",
+      "outgoing_external_anchors",
+      "outgoing_internal_anchors",
+      "outlinks_stats",
+      "pages_by_traffic",
+      "pages_history",
+      "paid_pages",
+      "refdomains",
+      "refdomains_history",
+      "related_terms",
+      "search_suggestions",
+      "top_pages",
+      "total_search_volume_history",
+      "url_rating_history",
+      "volume_by_country",
+      "volume_history"
+    ]
+  },
+  "airtable": {
+    "read": [
+      "base_schema",
+      "get_record",
+      "list_bases",
+      "list_tables",
+      "read_records",
+      "search_records"
+    ],
+    "write": [
+      "create_base",
+      "create_field",
+      "create_records",
+      "create_table"
+    ],
+    "destructive": [
+      "delete_base",
+      "delete_records",
+      "update_field",
+      "update_records",
+      "update_table"
+    ]
+  },
+  "apify": {
+    "read": [
+      "get_actor",
+      "get_task",
+      "list_actor_runs",
+      "list_actors",
+      "list_datasets",
+      "list_task_runs",
+      "list_tasks"
+    ],
+    "write": [
+      "build_actor",
+      "create_actor",
+      "create_task",
+      "run_actor",
+      "run_task"
+    ],
+    "destructive": [
+      "delete_actor",
+      "delete_dataset",
+      "delete_task",
+      "update_task",
+      "update_task_input"
+    ]
+  },
+  "apollo": {
+    "read": [
+      "enrich_organization",
+      "enrich_person",
+      "list_account_stages",
+      "list_contact_stages",
+      "list_deal_stages",
+      "list_deals",
+      "list_users",
+      "search_accounts",
+      "search_contacts"
+    ],
+    "write": [
+      "create_account",
+      "create_contact",
+      "create_deal",
+      "create_task"
+    ],
+    "destructive": [
+      "delete_contact",
+      "update_account",
+      "update_contact",
+      "update_deal"
+    ]
+  },
+  "attio": {
+    "read": [
+      "list_lists",
+      "read_company",
+      "read_contact",
+      "read_list",
+      "search_companies",
+      "search_contacts"
+    ],
+    "write": [
+      "add_to_list",
+      "create_company",
+      "create_contact"
+    ],
+    "destructive": [
+      "update_company",
+      "update_contact"
+    ]
+  },
+  "bigquery": {
+    "read": [
+      "get_query_results",
+      "get_table",
+      "list_datasets",
+      "list_tables"
+    ],
+    "destructive": [
+      "run_query"
+    ]
+  },
+  "bluesky": {
+    "read": [
+      "get_follows",
+      "get_liked_posts",
+      "get_my_profile",
+      "get_posts",
+      "search_posts",
+      "search_profiles"
+    ],
+    "write": [
+      "create_post",
+      "follow_user"
+    ],
+    "destructive": [
+      "block_user",
+      "delete_post",
+      "mute_user",
+      "unblock_user",
+      "unfollow_user",
+      "unmute_user"
+    ]
+  },
+  "browserbase": {
+    "read": [
+      "load_webpage_tool"
+    ]
+  },
+  "cal": {
+    "read": [
+      "get_booking",
+      "get_bookings",
+      "get_event_types",
+      "get_me",
+      "get_schedules"
+    ],
+    "write": [
+      "create_booking"
+    ],
+    "destructive": [
+      "cancel_booking",
+      "confirm_booking",
+      "decline_booking",
+      "reschedule_booking"
+    ]
+  },
+  "calendly": {
+    "read": [
+      "get_availability",
+      "list_event_types",
+      "list_scheduled_events"
+    ],
+    "write": [
+      "create_scheduling_link"
+    ],
+    "destructive": [
+      "cancel_event"
+    ]
+  },
+  "canva": {
+    "read": [
+      "get_design",
+      "get_folder",
+      "get_reply",
+      "get_thread",
+      "get_user_details",
+      "get_user_profile",
+      "list_designs",
+      "list_replies"
+    ],
+    "write": [
+      "create_design",
+      "create_folder",
+      "create_reply",
+      "create_thread"
+    ],
+    "destructive": [
+      "delete_folder",
+      "update_folder"
+    ]
+  },
+  "clickup": {
+    "read": [
+      "get_authenticated_user",
+      "get_folders",
+      "get_lists",
+      "get_spaces",
+      "get_task_by_id",
+      "get_tasks",
+      "get_workspaces"
+    ],
+    "write": [
+      "add_comment",
+      "create_folder",
+      "create_list",
+      "create_task"
+    ],
+    "destructive": [
+      "update_task"
+    ]
+  },
+  "discourse": {
+    "read": [
+      "get_user_info",
+      "list_categories",
+      "search_topics"
+    ],
+    "write": [
+      "create_post",
+      "create_topic"
+    ]
+  },
+  "docusign": {
+    "read": [
+      "get_envelope",
+      "get_envelope_status_bulk",
+      "get_template",
+      "get_user",
+      "list_templates",
+      "list_users"
+    ],
+    "write": [
+      "create_envelope",
+      "create_template",
+      "create_user",
+      "send_envelope"
+    ]
+  },
+  "dropbox": {
+    "read": [
+      "download",
+      "get_file_metadata",
+      "get_user_info",
+      "list_files",
+      "search"
+    ],
+    "write": [
+      "create_folder",
+      "upload_file"
+    ],
+    "destructive": [
+      "delete",
+      "move"
+    ]
+  },
+  "excel": {
+    "read": [
+      "download_workbook",
+      "find_row",
+      "get_table",
+      "list_table_rows",
+      "list_tables",
+      "list_worksheets",
+      "read_worksheet",
+      "search_workbooks"
+    ],
+    "write": [
+      "add_formula",
+      "add_row",
+      "add_table",
+      "add_table_column",
+      "add_table_row",
+      "add_worksheet",
+      "create_workbook",
+      "find_or_create_row"
+    ],
+    "destructive": [
+      "delete_table",
+      "delete_worksheet_row",
+      "update_cells",
+      "update_row",
+      "update_table_column"
+    ]
+  },
+  "figma": {
+    "read": [
+      "get_comment_reactions",
+      "get_file",
+      "get_file_comments",
+      "get_file_versions",
+      "get_me",
+      "get_project_files",
+      "get_team_projects"
+    ],
+    "write": [
+      "post_comment",
+      "post_comment_reaction"
+    ],
+    "destructive": [
+      "delete_comment",
+      "delete_comment_reaction"
+    ]
+  },
+  "firecrawl": {
+    "read": [
+      "batch_scrape",
+      "check_credit_usage",
+      "crawl_website",
+      "extract_data",
+      "get_batch_error",
+      "get_batch_status",
+      "get_crawl_status",
+      "get_extract_status",
+      "map_website",
+      "scrape_url",
+      "search"
+    ],
+    "destructive": [
+      "cancel_crawl"
+    ]
+  },
+  "firestore": {
+    "read": [
+      "get_document",
+      "list_collections",
+      "query_collection"
+    ],
+    "write": [
+      "create_document"
+    ],
+    "destructive": [
+      "update_document"
+    ]
+  },
+  "ga4": {
+    "read": [
+      "get_metadata",
+      "get_realtime_report",
+      "list_properties",
+      "run_report"
+    ]
+  },
+  "gcalendar": {
+    "read": [
+      "list_events"
+    ],
+    "write": [
+      "create_event"
+    ],
+    "destructive": [
+      "update_event"
+    ]
+  },
+  "gdocs": {
+    "read": [
+      "search_docs"
+    ],
+    "write": [
+      "append_to_doc",
+      "create_doc"
+    ],
+    "destructive": [
+      "update_doc"
+    ]
+  },
+  "gdrive": {
+    "read": [
+      "list_files",
+      "read_file",
+      "search"
+    ]
+  },
+  "github": {
+    "read": [
+      "get_commit",
+      "get_contents",
+      "get_issue",
+      "get_pull_request",
+      "get_pull_request_changes",
+      "get_repository",
+      "get_stargazers_count",
+      "get_tree",
+      "list_branches",
+      "list_commits",
+      "list_issues",
+      "list_organization_repositories",
+      "list_public_user_repositories",
+      "list_pull_requests",
+      "list_repository_languages",
+      "list_stargazers",
+      "list_starred_repos_by_user",
+      "search_code",
+      "search_repositories"
+    ],
+    "write": [
+      "add_comment_to_issue",
+      "add_file_to_repository",
+      "create_branch",
+      "create_issue",
+      "create_pull_request",
+      "create_repository",
+      "star_repository"
+    ],
+    "destructive": [
+      "update_issue"
+    ]
+  },
+  "gmail": {
+    "read": [
+      "get_attachment",
+      "read_emails"
+    ],
+    "write": [
+      "forward_email",
+      "send_email"
+    ],
+    "destructive": [
+      "update_email"
+    ]
+  },
+  "gmaps": {
+    "read": [
+      "address_to_coordinates",
+      "coordinates_to_address",
+      "get_directions",
+      "get_distance_matrix",
+      "get_elevation",
+      "get_place_details",
+      "get_place_reviews",
+      "search_places"
+    ]
+  },
+  "gmeet": {
+    "read": [
+      "fetch_meetings_by_date",
+      "get_meeting_details"
+    ],
+    "write": [
+      "add_attendees",
+      "create_meeting"
+    ],
+    "destructive": [
+      "delete_meeting",
+      "update_meeting"
+    ]
+  },
+  "gsc": {
+    "read": [
+      "inspect_url",
+      "list_sitemaps",
+      "list_sites",
+      "query_search_analytics"
+    ]
+  },
+  "gsheets": {
+    "read": [
+      "get-multiple-sheet-data",
+      "get-multiple-spreadsheet-summary",
+      "get-sheet-data",
+      "get-sheet-formulas",
+      "list-sheets",
+      "list-spreadsheets"
+    ],
+    "write": [
+      "add-columns",
+      "add-rows",
+      "append-values",
+      "copy-sheet",
+      "create-sheet",
+      "create-spreadsheet",
+      "share-spreadsheet"
+    ],
+    "destructive": [
+      "batch-update-cells",
+      "clear-values",
+      "rename-sheet",
+      "update-cells"
+    ]
+  },
+  "hackernews": {
+    "read": [
+      "get_comments",
+      "get_latest_posts",
+      "get_stories_by_type",
+      "get_story_details",
+      "get_top_stories",
+      "get_user"
+    ]
+  },
+  "hubspot": {
+    "read": [
+      "get_call_dispositions",
+      "get_engagement",
+      "get_engagements",
+      "get_product",
+      "get_recent_engagements",
+      "get_ticket",
+      "list_companies",
+      "list_contacts",
+      "list_deals",
+      "list_engagements",
+      "list_owners",
+      "list_pipelines",
+      "list_products",
+      "list_tickets",
+      "search_contacts"
+    ],
+    "write": [
+      "create_company",
+      "create_contact",
+      "create_deal",
+      "create_engagement",
+      "create_product",
+      "create_ticket",
+      "send_email"
+    ],
+    "destructive": [
+      "delete_engagement",
+      "delete_product",
+      "delete_ticket",
+      "gdpr_delete_contact",
+      "merge_contacts",
+      "merge_tickets",
+      "update_company",
+      "update_contact",
+      "update_deal",
+      "update_engagement",
+      "update_product",
+      "update_ticket"
+    ]
+  },
+  "hunter_io": {
+    "read": [
+      "account_info",
+      "company_enrichment",
+      "domain_search",
+      "email_count",
+      "email_enrichment",
+      "email_finder",
+      "email_verifier",
+      "get_lead",
+      "get_leads_list",
+      "list_campaign_recipients",
+      "list_campaigns",
+      "list_leads",
+      "list_leads_lists"
+    ],
+    "write": [
+      "add_campaign_recipients",
+      "create_lead",
+      "create_leads_list",
+      "start_campaign"
+    ],
+    "destructive": [
+      "cancel_campaign_recipients",
+      "delete_lead",
+      "delete_leads_list",
+      "update_lead",
+      "update_leads_list"
+    ]
+  },
+  "instacart": {
+    "write": [
+      "create_recipe",
+      "create_shopping_list"
+    ]
+  },
+  "intercom": {
+    "read": [
+      "get_ticket",
+      "list_admins",
+      "list_articles",
+      "list_ticket_types",
+      "list_tickets",
+      "retrieve_article",
+      "search_companies",
+      "search_contacts"
+    ],
+    "write": [
+      "add_comment_to_ticket",
+      "add_tags_to_conversation",
+      "associate_contact_with_company",
+      "create_article",
+      "create_company",
+      "create_contact",
+      "create_conversation",
+      "create_ticket",
+      "reply_to_conversation"
+    ],
+    "destructive": [
+      "remove_tags_from_conversation",
+      "update_ticket"
+    ]
+  },
+  "jira": {
+    "read": [
+      "get_issue",
+      "get_issue_types_for_project",
+      "get_my_issues",
+      "get_my_permissions",
+      "get_my_recent_activity",
+      "get_myself",
+      "get_project",
+      "list_issues",
+      "list_projects"
+    ],
+    "write": [
+      "comment_on_issue",
+      "create_issue",
+      "create_project"
+    ],
+    "destructive": [
+      "delete_issue",
+      "delete_project",
+      "transition_my_issue",
+      "update_issue",
+      "update_project"
+    ]
+  },
+  "klaviyo": {
+    "read": [
+      "get_campaign",
+      "get_list",
+      "get_list_profiles",
+      "get_lists",
+      "get_metric",
+      "get_profile",
+      "get_profiles",
+      "list_campaigns",
+      "list_metrics"
+    ],
+    "write": [
+      "add_profiles_to_list",
+      "create_list",
+      "create_profile",
+      "send_campaign"
+    ],
+    "destructive": [
+      "delete_campaign",
+      "remove_profiles_from_list",
+      "update_campaign",
+      "update_profile"
+    ]
+  },
+  "lemlist": {
+    "read": [
+      "export_lemlist_campaign",
+      "export_unsubscribes",
+      "get_all_campaigns",
+      "get_all_schedules",
+      "get_all_unsubscribes",
+      "get_campaign",
+      "get_campaign_export_status",
+      "get_campaign_schedules",
+      "get_credits",
+      "get_database_filters",
+      "get_schedule",
+      "get_senders",
+      "get_team",
+      "get_user"
+    ],
+    "write": [
+      "add_unsubscribe",
+      "associate_schedule_with_campaign",
+      "create_campaign",
+      "create_lead_in_campaign",
+      "create_schedule",
+      "start_lemlist_campaign_export"
+    ],
+    "destructive": [
+      "delete_lead",
+      "delete_schedule",
+      "delete_unsubscribe",
+      "mark_lead_as_interested_all_campaigns",
+      "mark_lead_as_interested_in_campaign",
+      "mark_lead_as_not_interested_all_campaigns",
+      "mark_lead_as_not_interested_in_campaign",
+      "pause_lemlist_campaign",
+      "update_campaign",
+      "update_schedule"
+    ]
+  },
+  "linear": {
+    "read": [
+      "search_issues"
+    ],
+    "write": [
+      "create_issue"
+    ],
+    "destructive": [
+      "update_issue"
+    ]
+  },
+  "loops": {
+    "read": [
+      "get_contact_by_email",
+      "get_contact_by_user_id"
+    ],
+    "write": [
+      "add_contact",
+      "add_custom_property",
+      "send_event_by_email",
+      "send_event_by_user_id",
+      "send_transactional_email"
+    ],
+    "destructive": [
+      "delete_contact_by_email",
+      "delete_contact_by_user_id",
+      "update_contact_by_email",
+      "update_contact_by_user_id"
+    ]
+  },
+  "mailchimp": {
+    "read": [
+      "campaign_info",
+      "get_all_list",
+      "get_audience_list",
+      "list_all_campaigns",
+      "recent_activity"
+    ],
+    "write": [
+      "add_subscriber_tags"
+    ],
+    "destructive": [
+      "add_update_subscriber"
+    ]
+  },
+  "mailerlite": {
+    "read": [
+      "get_campaign",
+      "get_form",
+      "get_group_subscribers",
+      "get_subscriber",
+      "get_webhook",
+      "list_all_subscribers",
+      "list_campaign_languages",
+      "list_campaigns",
+      "list_fields",
+      "list_forms",
+      "list_groups",
+      "list_webhooks"
+    ],
+    "write": [
+      "assign_subscriber_to_group",
+      "create_campaign",
+      "create_field",
+      "create_group",
+      "create_subscriber",
+      "create_webhook",
+      "schedule_campaign"
+    ],
+    "destructive": [
+      "cancel_campaign",
+      "delete_campaign",
+      "delete_field",
+      "delete_form",
+      "delete_group",
+      "delete_subscriber",
+      "delete_webhook",
+      "unassign_subscriber_from_group",
+      "update_campaign",
+      "update_field",
+      "update_form",
+      "update_group",
+      "update_subscriber",
+      "update_webhook"
+    ]
+  },
+  "monday": {
+    "read": [
+      "get_board",
+      "get_boards",
+      "get_group",
+      "get_item",
+      "get_me",
+      "get_subitems",
+      "get_workspaces"
+    ],
+    "write": [
+      "create_board",
+      "create_column",
+      "create_group",
+      "create_item",
+      "create_subitem"
+    ],
+    "destructive": [
+      "archive_board",
+      "archive_group",
+      "archive_item",
+      "change_column_value",
+      "delete_group",
+      "delete_item",
+      "delete_subitem"
+    ]
+  },
+  "netsuite": {
+    "read": [
+      "execute_suiteql",
+      "search_vendor_by_email",
+      "search_vendor_by_name"
+    ],
+    "write": [
+      "create_record"
+    ],
+    "destructive": [
+      "update_record"
+    ]
+  },
+  "notion": {
+    "read": [
+      "get_block_children",
+      "get_page",
+      "list_all_users",
+      "list_databases",
+      "query_database",
+      "search_pages"
+    ],
+    "write": [
+      "append_blocks",
+      "comment_on_block",
+      "comment_on_page",
+      "create_page"
+    ]
+  },
+  "onedrive": {
+    "read": [
+      "download_file",
+      "get_file_sharing_link",
+      "list_files",
+      "search_files"
+    ],
+    "write": [
+      "create_folder",
+      "upload_file"
+    ],
+    "destructive": [
+      "delete_item"
+    ]
+  },
+  "outlook": {
+    "read": [
+      "read_emails"
+    ],
+    "write": [
+      "forward_email",
+      "send_email"
+    ],
+    "destructive": [
+      "categorize_email",
+      "move_email"
+    ]
+  },
+  "pagerduty": {
+    "read": [
+      "get_schedule",
+      "get_user",
+      "list_incidents",
+      "list_notifications",
+      "list_oncalls",
+      "list_schedules",
+      "list_services"
+    ],
+    "write": [
+      "create_schedule"
+    ],
+    "destructive": [
+      "delete_schedule"
+    ]
+  },
+  "patreon": {
+    "read": [
+      "get_campaign",
+      "get_campaign_members",
+      "get_campaign_posts",
+      "get_campaigns",
+      "get_identity",
+      "get_post"
+    ]
+  },
+  "paypal": {
+    "read": [
+      "get_order",
+      "get_plan",
+      "get_product",
+      "get_subscription",
+      "list_plans",
+      "list_products",
+      "search_invoices"
+    ],
+    "write": [
+      "create_order",
+      "create_plan",
+      "create_product",
+      "create_subscription"
+    ],
+    "destructive": [
+      "activate_plan",
+      "confirm_order",
+      "deactivate_plan",
+      "update_plan",
+      "update_product"
+    ]
+  },
+  "peakflo": {
+    "read": [
+      "get_approval_policy",
+      "get_chart_of_account",
+      "get_collection_workflow",
+      "get_collection_workflow_action",
+      "get_role",
+      "get_rule",
+      "get_tenant",
+      "list_approval_policies",
+      "list_chart_of_accounts",
+      "list_collection_workflows",
+      "list_custom_fields",
+      "list_role_permissions",
+      "list_roles",
+      "list_rules",
+      "list_unliquidated_cash_advances",
+      "list_whatsapp_templates",
+      "read_vendor"
+    ],
+    "write": [
+      "add_action_log",
+      "add_bill_attachment",
+      "add_bill_payment_attachment",
+      "add_customer_attachment",
+      "add_expense_report_attachment",
+      "add_invoice_attachment",
+      "add_purchase_order_attachment",
+      "add_purchase_quote_attachment",
+      "add_travel_request_timeline_note",
+      "create_approval_policy",
+      "create_cash_advance_payment",
+      "create_chart_of_account",
+      "create_collection_workflow",
+      "create_collection_workflow_action",
+      "create_custom_field",
+      "create_customer",
+      "create_invoice",
+      "create_role",
+      "create_rule",
+      "create_task",
+      "create_vendor",
+      "invite_user",
+      "raise_invoice_dispute",
+      "send_message",
+      "soa_email"
+    ],
+    "destructive": [
+      "assign_customer_to_workflow",
+      "delete_approval_policy",
+      "delete_chart_of_account",
+      "delete_collection_workflow",
+      "delete_collection_workflow_action",
+      "delete_custom_field",
+      "delete_role",
+      "delete_rule",
+      "run_bill_po_matching",
+      "update_ap_attachment_validation",
+      "update_approval_policy",
+      "update_bill_attachment_validation",
+      "update_chart_of_account",
+      "update_collection_workflow",
+      "update_collection_workflow_action",
+      "update_custom_field",
+      "update_customer",
+      "update_invoice",
+      "update_purchase_order",
+      "update_role",
+      "update_rule",
+      "update_vendor"
+    ]
+  },
+  "perplexity": {
+    "read": [
+      "chat",
+      "search"
+    ]
+  },
+  "posthog": {
+    "read": [
+      "check_experiments_requiring_flag",
+      "check_feature_flag",
+      "get_action",
+      "get_all_flags",
+      "get_annotation",
+      "get_cohort",
+      "get_dashboard",
+      "get_dashboard_sharing",
+      "get_experiment",
+      "get_feature_flag_payload",
+      "get_insight",
+      "get_insight_activity",
+      "get_insight_sharing",
+      "get_insights_activity",
+      "get_person",
+      "get_trend_insights",
+      "list_actions",
+      "list_annotations",
+      "list_cohorts",
+      "list_dashboard_collaborators",
+      "list_dashboards",
+      "list_experiments",
+      "list_insights",
+      "list_persons"
+    ],
+    "write": [
+      "add_dashboard_collaborator",
+      "capture_event",
+      "capture_group_event",
+      "create_action",
+      "create_annotation",
+      "create_cohort",
+      "create_dashboard",
+      "create_experiment",
+      "create_insight",
+      "create_trend_insight",
+      "mark_insight_viewed"
+    ],
+    "destructive": [
+      "delete_cohort",
+      "delete_dashboard",
+      "group_identify",
+      "identify_user",
+      "update_action",
+      "update_annotation",
+      "update_cohort",
+      "update_dashboard",
+      "update_experiment",
+      "update_insight"
+    ]
+  },
+  "quickbooks": {
+    "read": [
+      "analyze_cash_flow",
+      "analyze_customer_payment_patterns",
+      "analyze_sred",
+      "find_duplicate_transactions",
+      "generate_financial_metrics",
+      "search_customers"
+    ]
+  },
+  "reddit": {
+    "read": [
+      "fetch_post_comments",
+      "get_reddit_post_details",
+      "retrieve_reddit_post"
+    ],
+    "write": [
+      "create_reddit_comment",
+      "create_reddit_post"
+    ],
+    "destructive": [
+      "delete_reddit_comment",
+      "delete_reddit_post",
+      "edit_reddit_comment",
+      "edit_reddit_post"
+    ]
+  },
+  "reducto": {
+    "read": [
+      "extract_data",
+      "extract_data_async",
+      "get_job_status",
+      "get_version",
+      "parse_document",
+      "parse_document_async",
+      "split_document",
+      "split_document_async"
+    ],
+    "write": [
+      "upload_document",
+      "webhook_portal"
+    ],
+    "destructive": [
+      "cancel_job"
+    ]
+  },
+  "salesforce": {
+    "read": [
+      "describe_object",
+      "get_org_limits",
+      "get_record",
+      "soql_query",
+      "sosl_search"
+    ],
+    "write": [
+      "create_record"
+    ],
+    "destructive": [
+      "delete_record",
+      "update_record"
+    ]
+  },
+  "sendgrid": {
+    "read": [
+      "get_email_stats",
+      "list_templates"
+    ],
+    "write": [
+      "add_contact",
+      "create_template",
+      "send_email"
+    ]
+  },
+  "serpapi": {
+    "read": [
+      "serpapi_search"
+    ]
+  },
+  "sharepoint": {
+    "read": [
+      "download_file",
+      "get_list",
+      "get_list_item",
+      "get_list_items",
+      "get_site_info",
+      "get_site_page",
+      "get_users",
+      "list_site_lists",
+      "list_site_pages",
+      "search_sites"
+    ],
+    "write": [
+      "create_folder",
+      "create_list",
+      "create_list_item",
+      "create_site_page",
+      "upload_file"
+    ],
+    "destructive": [
+      "delete_list_item",
+      "update_list_item"
+    ]
+  },
+  "shopify": {
+    "read": [
+      "get_inventory_level",
+      "get_product",
+      "get_products",
+      "get_shop_details",
+      "get_variant_inventory_item"
+    ],
+    "write": [
+      "create_product"
+    ],
+    "destructive": [
+      "adjust_inventory",
+      "delete_product",
+      "update_inventory_tracking"
+    ]
+  },
+  "simple-tools-server": {
+    "read": [
+      "list-data",
+      "retrieve-data"
+    ],
+    "write": [
+      "store-data"
+    ]
+  },
+  "slack": {
+    "read": [
+      "get_message_thread",
+      "get_user_presence",
+      "list_pinned_items",
+      "read_messages"
+    ],
+    "write": [
+      "add_user_to_channel",
+      "create_canvas",
+      "create_channel",
+      "invite_to_channel",
+      "pin_message",
+      "react_to_message",
+      "send_message"
+    ],
+    "destructive": [
+      "archive_channel",
+      "delete_message",
+      "remove_from_channel",
+      "unarchive_channel",
+      "unpin_message",
+      "update_channel_purpose",
+      "update_channel_topic"
+    ]
+  },
+  "slack-user": {
+    "read": [
+      "get_message_thread",
+      "get_user_presence",
+      "read_messages"
+    ],
+    "write": [
+      "create_canvas",
+      "react_to_message",
+      "send_message"
+    ],
+    "destructive": [
+      "delete_message"
+    ]
+  },
+  "snowflake": {
+    "read": [
+      "describe_table",
+      "list_databases",
+      "list_tables",
+      "list_warehouses"
+    ],
+    "write": [
+      "create_database",
+      "create_table",
+      "create_warehouse"
+    ],
+    "destructive": [
+      "execute_query"
+    ]
+  },
+  "stripe": {
+    "read": [
+      "list_charges",
+      "list_customers",
+      "list_invoices",
+      "list_payment_intents",
+      "list_products",
+      "list_subscriptions",
+      "retrieve_balance",
+      "retrieve_customer",
+      "retrieve_subscription"
+    ],
+    "write": [
+      "attach_payment_method",
+      "create_customer",
+      "create_invoice",
+      "create_payment_intent",
+      "create_payment_method",
+      "create_price",
+      "create_product",
+      "create_subscription"
+    ],
+    "destructive": [
+      "cancel_subscription",
+      "confirm_payment_intent",
+      "update_customer",
+      "update_subscription"
+    ]
+  },
+  "teams": {
+    "read": [
+      "get_chat_messages",
+      "get_chats",
+      "get_team_channel_messages",
+      "get_team_channels",
+      "get_team_details",
+      "get_team_members",
+      "get_teams"
+    ],
+    "write": [
+      "add_team_member",
+      "create_meeting",
+      "create_team",
+      "create_team_channel",
+      "post_message_reply",
+      "send_chat_message",
+      "send_team_channel_message"
+    ],
+    "destructive": [
+      "remove_team_member"
+    ]
+  },
+  "telegram": {
+    "read": [
+      "download_file",
+      "get_bot_info",
+      "get_chat",
+      "get_chat_administrators",
+      "get_chat_member_count",
+      "get_file"
+    ],
+    "write": [
+      "copy_message",
+      "create_chat_invite_link",
+      "forward_message",
+      "pin_chat_message",
+      "send_document",
+      "send_message",
+      "send_photo"
+    ],
+    "destructive": [
+      "delete_message",
+      "edit_message_text",
+      "unpin_chat_message"
+    ]
+  },
+  "tldv": {
+    "read": [
+      "get_highlights",
+      "get_meeting",
+      "get_meetings",
+      "get_transcript",
+      "health_check"
+    ]
+  },
+  "twilio": {
+    "read": [
+      "check_verification",
+      "fetch_call",
+      "fetch_message",
+      "fetch_video_room",
+      "list_calls",
+      "list_conversation_services",
+      "list_conversations",
+      "list_messages",
+      "list_verify_services",
+      "list_video_rooms",
+      "lookup_phone_number"
+    ],
+    "write": [
+      "add_conversation_participant",
+      "create_conversation",
+      "create_conversation_service",
+      "create_verify_service",
+      "create_video_room",
+      "make_call",
+      "send_conversation_message",
+      "send_message",
+      "start_verification"
+    ],
+    "destructive": [
+      "complete_video_room",
+      "delete_message"
+    ]
+  },
+  "typeform": {
+    "read": [
+      "get_form_responses",
+      "list_forms_by_workspace",
+      "list_workspaces",
+      "search_forms"
+    ]
+  },
+  "webflow": {
+    "read": [
+      "get_authorized_user",
+      "get_collection",
+      "get_collection_item_staging",
+      "get_custom_domains",
+      "get_form_submission",
+      "get_page_content",
+      "get_page_metadata",
+      "get_site",
+      "get_user",
+      "list_collection_items_staging",
+      "list_collections",
+      "list_form_submissions",
+      "list_form_submissions_by_site",
+      "list_forms",
+      "list_pages",
+      "list_sites",
+      "list_users"
+    ],
+    "write": [
+      "create_collection",
+      "create_collection_item_staging",
+      "invite_user"
+    ],
+    "destructive": [
+      "delete_collection",
+      "delete_collection_item_staging",
+      "delete_collection_items_staging",
+      "delete_form_submission",
+      "delete_user",
+      "update_collection_item_staging",
+      "update_collection_items_staging"
+    ]
+  },
+  "word": {
+    "read": [
+      "download_document",
+      "list_documents",
+      "read_document",
+      "search_documents"
+    ],
+    "write": [
+      "create_document",
+      "write_document"
+    ],
+    "destructive": [
+      "delete_document"
+    ]
+  },
+  "x": {
+    "read": [
+      "get_tweet_by_id",
+      "get_user_home_timeline",
+      "get_user_mentions",
+      "get_user_posts",
+      "get_user_profile",
+      "search_recent_tweet"
+    ],
+    "write": [
+      "create_tweet"
+    ],
+    "destructive": [
+      "delete_tweet"
+    ]
+  },
+  "xero": {
+    "read": [
+      "get_attachment",
+      "get_invoice_pdf",
+      "get_payroll_timesheet",
+      "list_accounts",
+      "list_aged_payables_by_contact",
+      "list_aged_receivables_by_contact",
+      "list_attachments",
+      "list_bank_transactions",
+      "list_bank_transfers",
+      "list_batch_payments",
+      "list_contact_groups",
+      "list_contacts",
+      "list_credit_notes",
+      "list_invoices",
+      "list_items",
+      "list_manual_journals",
+      "list_organisation_details",
+      "list_overpayments",
+      "list_payments",
+      "list_payroll_employee_leave",
+      "list_payroll_employee_leave_balances",
+      "list_payroll_employees",
+      "list_payroll_leave_types",
+      "list_prepayments",
+      "list_profit_and_loss",
+      "list_purchase_orders",
+      "list_quotes",
+      "list_report_balance_sheet",
+      "list_tax_rates",
+      "list_timesheets",
+      "list_tracking_categories",
+      "list_trial_balance"
+    ],
+    "write": [
+      "add_attachment",
+      "add_payroll_timesheet_line",
+      "create_bank_transaction",
+      "create_bank_transfer",
+      "create_contact",
+      "create_credit_note",
+      "create_invoice",
+      "create_item",
+      "create_manual_journal",
+      "create_overpayment",
+      "create_payroll_timesheet",
+      "create_prepayment",
+      "create_purchase_order",
+      "create_quote",
+      "create_tracking_category",
+      "create_tracking_option",
+      "email_invoice"
+    ],
+    "destructive": [
+      "approve_payroll_timesheet",
+      "create_batch_payment",
+      "create_payment",
+      "delete_payroll_timesheet",
+      "revert_payroll_timesheet",
+      "update_bank_transaction",
+      "update_contact",
+      "update_credit_note",
+      "update_invoice",
+      "update_item",
+      "update_manual_journal",
+      "update_payroll_timesheet_line",
+      "update_purchase_order",
+      "update_quote",
+      "update_tracking_category",
+      "update_tracking_options",
+      "upload_attachment"
+    ]
+  },
+  "youtube": {
+    "read": [
+      "get_channel_details",
+      "get_channel_statistics",
+      "get_playlist_details",
+      "get_video_details",
+      "get_video_statistics",
+      "list_channel_playlists",
+      "list_channel_videos",
+      "list_playlist_items",
+      "search_videos"
+    ]
+  },
+  "zendesk": {
+    "read": [
+      "get_ticket",
+      "list_tickets",
+      "search_tickets"
+    ],
+    "write": [
+      "add_comment",
+      "create_ticket"
+    ],
+    "destructive": [
+      "update_ticket"
+    ]
+  },
+  "zoom": {
+    "read": [
+      "fetch_meetings_by_date",
+      "get_meeting",
+      "get_meeting_participant_reports",
+      "get_meeting_recordings",
+      "list_all_recordings",
+      "list_meetings",
+      "list_upcoming_meetings"
+    ],
+    "write": [
+      "add_attendees",
+      "create_meeting"
+    ],
+    "destructive": [
+      "delete_meeting",
+      "update_meeting"
+    ]
+  }
+}
