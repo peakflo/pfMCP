@@ -1,7 +1,7 @@
 import os
 import sys
 from typing import Optional, Iterable
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # Add both project root and src directory to Python path
 # Get the project root directory and add to path
@@ -41,8 +41,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(SERVICE_NAME)
 
-# Regex for UTC offset format like +07:00, -05:00
-TZ_OFFSET_RE = re.compile(r"^[+-]\d{2}:\d{2}$")
+# Regex for UTC offset format like +07:00, -05:00 (hours 00-23, minutes 00-59)
+TZ_OFFSET_RE = re.compile(r"^[+-](?:[01]\d|2[0-3]):[0-5]\d$")
+
+# list_events range bounds. Parsed with a regex instead of datetime.fromisoformat,
+# whose accepted formats differ between Python 3.10 (production) and 3.11+.
+DATE_ONLY_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+DATETIME_RE = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2})[Tt ](\d{2}):(\d{2})"
+    r"(?::(\d{2})(?:[.,](\d+))?)?"
+    r"\s*(?:(?P<utc>[Zz])|(?P<sign>[+-])(?P<oh>\d{2}):?(?P<om>\d{2}))?$"
+)
 
 
 def _validate_timezone(tz: str) -> None:
@@ -56,6 +65,99 @@ def _validate_timezone(tz: str) -> None:
             f"Invalid timezone: '{tz}'. Use IANA name (e.g. 'Asia/Bangkok'), "
             f"UTC offset (e.g. '+07:00'), or 'UTC'."
         )
+
+
+def _tzinfo(tz: str):
+    """Return a tzinfo for a validated timezone string (IANA name, offset or UTC)."""
+    _validate_timezone(tz)
+    if tz.upper() == "UTC":
+        return timezone.utc
+    if TZ_OFFSET_RE.match(tz):
+        sign = 1 if tz[0] == "+" else -1
+        hours, minutes = int(tz[1:3]), int(tz[4:6])
+        return timezone(sign * timedelta(hours=hours, minutes=minutes))
+    return zoneinfo.ZoneInfo(tz)
+
+
+def _parse_range_bound(value: str, tzinfo, field: str):
+    """Parse a list_events range bound.
+
+    Accepts YYYY-MM-DD, YYYY-MM-DD HH:MM or ISO 8601 / RFC 3339 datetimes.
+    Values without an offset are local time in ``tzinfo``.
+    Returns (aware datetime, is_date_only).
+    """
+    text = str(value).strip()
+    invalid = ValueError(
+        f"Invalid {field}: '{value}'. Use YYYY-MM-DD, YYYY-MM-DD HH:MM "
+        f"or an ISO 8601 datetime (e.g. 2026-11-01T09:00:00+07:00)."
+    )
+    date_match = DATE_ONLY_RE.match(text)
+    match = date_match or DATETIME_RE.match(text)
+    if not match:
+        raise invalid
+    try:
+        if date_match:
+            year, month, day = (int(g) for g in date_match.groups())
+            return datetime(year, month, day, tzinfo=tzinfo), True
+
+        year, month, day, hour, minute = (int(g) for g in match.groups()[:5])
+        second = int(match.group(6) or 0)
+        fraction = match.group(7) or ""
+        microsecond = int((fraction + "000000")[:6])
+        if match.group("utc"):
+            bound_tz = timezone.utc
+        elif match.group("sign"):
+            oh, om = int(match.group("oh")), int(match.group("om"))
+            if oh > 23 or om > 59:
+                raise invalid
+            sign = 1 if match.group("sign") == "+" else -1
+            bound_tz = timezone(sign * timedelta(hours=oh, minutes=om))
+        else:
+            bound_tz = tzinfo
+        dt = datetime(
+            year, month, day, hour, minute, second, microsecond, tzinfo=bound_tz
+        )
+    except ValueError:
+        # Out-of-range fields such as month 13 or hour 25.
+        raise invalid
+    return dt, False
+
+
+def _resolve_list_range(arguments: dict, now: Optional[datetime] = None):
+    """Work out timeMin/timeMax for list_events.
+
+    - start_date and end_date: that range (a date-only end_date includes the whole day).
+    - only start_date: start_date to start_date + days.
+    - only end_date: end_date - days to end_date.
+    - neither: now to now + days (the original behaviour).
+    """
+    days = int(arguments.get("days", 7))
+    if days < 1:
+        raise ValueError("days must be a positive integer")
+    tzinfo = _tzinfo(arguments.get("timezone") or "UTC")
+    now = now or datetime.now(timezone.utc)
+
+    start_raw = arguments.get("start_date")
+    end_raw = arguments.get("end_date")
+    start = end = None
+    if start_raw:
+        start, _ = _parse_range_bound(start_raw, tzinfo, "start_date")
+    if end_raw:
+        end, end_is_date = _parse_range_bound(end_raw, tzinfo, "end_date")
+        if end_is_date:
+            end += timedelta(days=1)
+
+    if start is None and end is None:
+        start = now
+        end = now + timedelta(days=days)
+    elif end is None:
+        end = start + timedelta(days=days)
+    elif start is None:
+        start = end - timedelta(days=days)
+
+    if start >= end:
+        raise ValueError("start_date must be before end_date")
+    return start, end
 
 
 async def create_calendar_service(user_id, api_key=None):
@@ -225,7 +327,7 @@ def create_server(user_id, api_key=None):
         return [
             Tool(
                 name="list_events",
-                description="List events from Google Calendar for a specified time range. Times are shown in the calendar's local timezone with offset (e.g. '14:00 +07:00').",
+                description="List events from Google Calendar for a specified time range, past or future. Without start_date/end_date it lists the next 7 days. Times are shown in the calendar's local timezone with offset (e.g. '14:00 +07:00').",
                 inputSchema={
                     "type": "object",
                     "properties": {
@@ -233,9 +335,21 @@ def create_server(user_id, api_key=None):
                             "type": "string",
                             "description": "Calendar ID (optional - defaults to primary)",
                         },
+                        "start_date": {
+                            "type": "string",
+                            "description": "Start of the range, can be in the past (format: YYYY-MM-DD, YYYY-MM-DD HH:MM or ISO 8601). Optional - defaults to now, or to end_date minus days if only end_date is given.",
+                        },
+                        "end_date": {
+                            "type": "string",
+                            "description": "End of the range (format: YYYY-MM-DD, YYYY-MM-DD HH:MM or ISO 8601). A date-only value includes the whole day. Optional - defaults to start_date plus days.",
+                        },
+                        "timezone": {
+                            "type": "string",
+                            "description": "Timezone for start_date/end_date values without an offset (e.g. 'Asia/Bangkok', '+07:00'). Defaults to 'UTC'.",
+                        },
                         "days": {
                             "type": "integer",
-                            "description": "Number of days to look ahead (optional - defaults to 7)",
+                            "description": "Length of the range in days when only one of start_date/end_date is given, or days to look ahead from now when neither is given (optional - defaults to 7)",
                         },
                         "max_results": {
                             "type": "integer",
@@ -354,9 +468,20 @@ def create_server(user_id, api_key=None):
                 calendar_id = arguments.get("calendar_id", "primary")
                 days = int(arguments.get("days", 7))
                 max_results = int(arguments.get("max_results", 10))
+                explicit_range = bool(
+                    arguments.get("start_date") or arguments.get("end_date")
+                )
 
-                time_min = datetime.utcnow().isoformat() + "Z"
-                time_max = (datetime.utcnow() + timedelta(days=days)).isoformat() + "Z"
+                start, end = _resolve_list_range(arguments)
+                # Send UTC: historical zone offsets can include seconds
+                # (e.g. +06:42:04), which RFC 3339 and Google reject.
+                time_min = start.astimezone(timezone.utc).isoformat()
+                time_max = end.astimezone(timezone.utc).isoformat()
+                range_label = (
+                    f"between {time_min} and {time_max}"
+                    if explicit_range
+                    else f"in the next {days} days"
+                )
 
                 events_result = (
                     calendar_service.events()
@@ -374,9 +499,7 @@ def create_server(user_id, api_key=None):
                 events = events_result.get("items", [])
                 formatted_events = [format_event(event) for event in events]
 
-                response = (
-                    f"Found {len(formatted_events)} events in the next {days} days:\n\n"
-                )
+                response = f"Found {len(formatted_events)} events {range_label}:\n\n"
 
                 for i, event in enumerate(formatted_events, 1):
                     response += f"{i}. {event['summary']}\n"
@@ -391,7 +514,7 @@ def create_server(user_id, api_key=None):
                     response += "\n"
 
                 if not formatted_events:
-                    response = f"No events found in the next {days} days."
+                    response = f"No events found {range_label}."
 
                 return [TextContent(type="text", text=response)]
 
