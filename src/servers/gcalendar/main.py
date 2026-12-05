@@ -41,8 +41,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(SERVICE_NAME)
 
-# Regex for UTC offset format like +07:00, -05:00
-TZ_OFFSET_RE = re.compile(r"^[+-]\d{2}:\d{2}$")
+# Regex for UTC offset format like +07:00, -05:00 (hours 00-23, minutes 00-59)
+TZ_OFFSET_RE = re.compile(r"^[+-](?:[01]\d|2[0-3]):[0-5]\d$")
+
+# list_events range bounds. Parsed with a regex instead of datetime.fromisoformat,
+# whose accepted formats differ between Python 3.10 (production) and 3.11+.
+DATE_ONLY_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+DATETIME_RE = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2})[Tt ](\d{2}):(\d{2})"
+    r"(?::(\d{2})(?:[.,](\d+))?)?"
+    r"\s*(?:(?P<utc>[Zz])|(?P<sign>[+-])(?P<oh>\d{2}):?(?P<om>\d{2}))?$"
+)
 
 
 def _validate_timezone(tz: str) -> None:
@@ -78,17 +87,39 @@ def _parse_range_bound(value: str, tzinfo, field: str):
     Returns (aware datetime, is_date_only).
     """
     text = str(value).strip()
+    invalid = ValueError(
+        f"Invalid {field}: '{value}'. Use YYYY-MM-DD, YYYY-MM-DD HH:MM "
+        f"or an ISO 8601 datetime (e.g. 2026-11-01T09:00:00+07:00)."
+    )
+    date_match = DATE_ONLY_RE.match(text)
+    match = date_match or DATETIME_RE.match(text)
+    if not match:
+        raise invalid
     try:
-        if len(text) == 10:
-            return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=tzinfo), True
-        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        raise ValueError(
-            f"Invalid {field}: '{value}'. Use YYYY-MM-DD, YYYY-MM-DD HH:MM "
-            f"or an ISO 8601 datetime (e.g. 2026-11-01T09:00:00+07:00)."
+        if date_match:
+            year, month, day = (int(g) for g in date_match.groups())
+            return datetime(year, month, day, tzinfo=tzinfo), True
+
+        year, month, day, hour, minute = (int(g) for g in match.groups()[:5])
+        second = int(match.group(6) or 0)
+        fraction = match.group(7) or ""
+        microsecond = int((fraction + "000000")[:6])
+        if match.group("utc"):
+            bound_tz = timezone.utc
+        elif match.group("sign"):
+            oh, om = int(match.group("oh")), int(match.group("om"))
+            if oh > 23 or om > 59:
+                raise invalid
+            sign = 1 if match.group("sign") == "+" else -1
+            bound_tz = timezone(sign * timedelta(hours=oh, minutes=om))
+        else:
+            bound_tz = tzinfo
+        dt = datetime(
+            year, month, day, hour, minute, second, microsecond, tzinfo=bound_tz
         )
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=tzinfo)
+    except ValueError:
+        # Out-of-range fields such as month 13 or hour 25.
+        raise invalid
     return dt, False
 
 
@@ -442,8 +473,10 @@ def create_server(user_id, api_key=None):
                 )
 
                 start, end = _resolve_list_range(arguments)
-                time_min = start.isoformat()
-                time_max = end.isoformat()
+                # Send UTC: historical zone offsets can include seconds
+                # (e.g. +06:42:04), which RFC 3339 and Google reject.
+                time_min = start.astimezone(timezone.utc).isoformat()
+                time_max = end.astimezone(timezone.utc).isoformat()
                 range_label = (
                     f"between {time_min} and {time_max}"
                     if explicit_range

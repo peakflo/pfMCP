@@ -58,9 +58,10 @@ async def test_past_date_range_is_sent_to_google(api):
     )
     assert not result.is_error
     kwargs = list_kwargs(api)
-    assert kwargs["timeMin"] == "2026-11-01T00:00:00+07:00"
+    # Bounds are sent in UTC; Bangkok midnight is 17:00 UTC the day before.
+    assert kwargs["timeMin"] == "2026-10-31T17:00:00+00:00"
     # A date-only end_date includes the whole day.
-    assert kwargs["timeMax"] == "2026-11-06T00:00:00+07:00"
+    assert kwargs["timeMax"] == "2026-11-05T17:00:00+00:00"
     assert kwargs["singleEvents"] is True
     text = result.content[0].text
     assert "Found 1 events between" in text
@@ -92,11 +93,45 @@ async def test_default_still_looks_ahead_from_now(api):
 
 
 @pytest.mark.parametrize(
+    "value, expected_utc",
+    [
+        # Rejected by datetime.fromisoformat on Python 3.10 (production).
+        ("2026-11-01T09:00:00+0700", "2026-11-01T02:00:00+00:00"),
+        ("2026-11-01T09:00:00.5Z", "2026-11-01T09:00:00.500000+00:00"),
+        ("2026-11-01T09:00:00z", "2026-11-01T09:00:00+00:00"),
+        ("2026-11-01t09:00-05:30", "2026-11-01T14:30:00+00:00"),
+        ("2026-11-01T09:00:00.1234567+07:00", "2026-11-01T02:00:00.123456+00:00"),
+    ],
+)
+async def test_iso_variants_parse_on_every_python(api, value, expected_utc):
+    await call({"start_date": value, "days": 1})
+    assert list_kwargs(api)["timeMin"] == expected_utc
+
+
+async def test_historical_lmt_offset_is_sent_as_utc(api):
+    # Asia/Bangkok in 1900 used LMT +06:42:04; RFC 3339 has no seconds in offsets.
+    await call({"start_date": "1900-01-01", "timezone": "Asia/Bangkok", "days": 1})
+    kwargs = list_kwargs(api)
+    assert kwargs["timeMin"] == "1899-12-31T17:17:56+00:00"
+    assert kwargs["timeMax"] == "1900-01-01T17:17:56+00:00"
+
+
+@pytest.mark.parametrize("tz", ["+07:75", "+24:00", "+99:99", "-12:60"])
+def test_out_of_range_offsets_are_rejected(tz):
+    with pytest.raises(ValueError, match="Invalid timezone"):
+        gcal._validate_timezone(tz)
+
+
+@pytest.mark.parametrize(
     "arguments",
     [
         {"start_date": "2026-11-05", "end_date": "2026-11-01"},
         {"start_date": "01/11/2026"},
+        {"start_date": "2026-13-01"},
+        {"start_date": "2026-11-01T25:00"},
+        {"start_date": "2026-11-01T09:00+07:75"},
         {"start_date": "2026-11-01", "timezone": "Mars/Base"},
+        {"start_date": "2026-11-01", "timezone": "+07:75"},
         {"days": 0},
     ],
 )
