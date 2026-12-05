@@ -4,7 +4,7 @@ description: "Interact with Google Calendar events and schedules"
 documentation_path: "README.md"
 tools:
   - name: "list_events"
-    description: "List events from Google Calendar for a specified time range"
+    description: "List events from Google Calendar for a specified time range, past or future"
   - name: "create_event"
     description: "Create a new event in Google Calendar"
   - name: "update_event"
