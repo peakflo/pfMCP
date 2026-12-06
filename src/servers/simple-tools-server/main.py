@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 # Configure logging
@@ -43,6 +45,7 @@ def create_server(user_id=None, api_key=None):
 
         return [
             types.Tool(
+                annotations=tool_annotations("destructive", open_world=False),
                 name="store-data",
                 description="Store a key-value pair in the server",
                 inputSchema={
@@ -55,6 +58,7 @@ def create_server(user_id=None, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only", open_world=False),
                 name="retrieve-data",
                 description="Retrieve a value by its key",
                 inputSchema={
@@ -66,6 +70,7 @@ def create_server(user_id=None, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only", open_world=False),
                 name="list-data",
                 description="List all stored key-value pairs",
                 inputSchema={

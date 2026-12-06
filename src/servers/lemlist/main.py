@@ -6,6 +6,8 @@ import logging
 from typing import List
 import requests
 import mcp.types as types
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 # Add both project root and src directory to Python path
@@ -47,6 +49,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team",
                 description="Get the team information",
                 inputSchema={
@@ -56,6 +59,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_senders",
                 description="Get the list of senders",
                 inputSchema={
@@ -65,6 +69,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_credits",
                 description="Get the credits information",
                 inputSchema={
@@ -74,6 +79,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user",
                 description="Get the user information",
                 inputSchema={
@@ -88,6 +94,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_all_campaigns",
                 description="Retrieve a paginated list of Lemlist campaigns. Supports sorting and pagination.",
                 inputSchema={
@@ -124,6 +131,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign",
                 description="Retrieve the details of a specific Lemlist campaign by its campaignId.",
                 inputSchema={
@@ -138,6 +146,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_campaign",
                 description="Create a new campaign in Lemlist with optional name. Returns campaign, sequence, and schedule IDs.",
                 inputSchema={
@@ -152,6 +161,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_campaign",
                 description="Update the configuration of a Lemlist campaign by campaignId. Supports updating name and multiple campaign settings.",
                 inputSchema={
@@ -218,6 +228,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="pause_lemlist_campaign",
                 description="Pause a running Lemlist campaign by its campaignId. If the campaign is not running, no action is taken.",
                 inputSchema={
@@ -232,6 +243,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="start_lemlist_campaign_export",
                 description="Initiate an asynchronous export of campaign statistics. Returns export ID for status tracking.",
                 inputSchema={
@@ -246,6 +258,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign_export_status",
                 description="Check the status of an asynchronous campaign export in Lemlist. Returns export status and CSV URL if available.",
                 inputSchema={
@@ -264,6 +277,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="export_lemlist_campaign",
                 description="Set an email address to receive the download link for a Lemlist campaign export when it's done. Sends the export URL to the provided email when ready.",
                 inputSchema={
@@ -286,6 +300,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_all_schedules",
                 description="Retrieve all schedules associated with a Lemlist team, with pagination and sorting options.",
                 inputSchema={
@@ -322,6 +337,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_schedule",
                 description="Retrieve the details of a specific Lemlist schedule by its scheduleId.",
                 inputSchema={
@@ -336,6 +352,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign_schedules",
                 description="Retrieve all schedule objects linked to a specific Lemlist campaign by campaignId.",
                 inputSchema={
@@ -350,6 +367,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_schedule",
                 description="Update an existing Lemlist schedule by scheduleId. Supports updating name, delay, timezone, start/end times, and weekdays.",
                 inputSchema={
@@ -389,6 +407,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_schedule",
                 description="Create a new schedule in Lemlist. Supports custom name, delay, timezone, start/end times, and active weekdays.",
                 inputSchema={
@@ -424,6 +443,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_schedule",
                 description="Delete a specific schedule in Lemlist by its scheduleId.",
                 inputSchema={
@@ -438,6 +458,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="associate_schedule_with_campaign",
                 description="Associate a schedule with a specific Lemlist campaign using campaignId and scheduleId.",
                 inputSchema={
@@ -456,6 +477,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_lead_in_campaign",
                 description=(
                     "Add a lead to a specific Lemlist campaign. "
@@ -531,6 +553,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_lead",
                 description="Delete a lead from a specific Lemlist campaign by campaignId and leadId (email address). All information, including statistics, will be permanently deleted.",
                 inputSchema={
@@ -553,6 +576,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="mark_lead_as_interested_all_campaigns",
                 description="Mark a specific lead as interested in all campaigns using their email address. This updates the lead's status to 'Interested' and stops their campaign sequence.",
                 inputSchema={
@@ -567,6 +591,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="mark_lead_as_not_interested_all_campaigns",
                 description="Mark a specific lead as not interested in all campaigns using their email address. This updates the lead's status to 'Not Interested' and stops their campaign sequence.",
                 inputSchema={
@@ -581,6 +606,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="mark_lead_as_interested_in_campaign",
                 description="Mark a specific lead as interested in a specific Lemlist campaign using their email address. This updates the lead's status to 'Interested' in the given campaign and stops their campaign sequence.",
                 inputSchema={
@@ -599,6 +625,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="mark_lead_as_not_interested_in_campaign",
                 description="Mark a specific lead as not interested in a specific Lemlist campaign using their email address. This updates the lead's status to 'Not Interested' in the given campaign and stops their campaign sequence.",
                 inputSchema={
@@ -617,6 +644,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_all_unsubscribes",
                 description="Retrieve a paginated list of all unsubscribed people from Lemlist. Supports offset and limit for pagination.",
                 inputSchema={
@@ -637,11 +665,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="export_unsubscribes",
                 description="Download a CSV file containing all unsubscribed email addresses from Lemlist.",
                 inputSchema={"type": "object", "properties": {}, "required": []},
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_unsubscribe",
                 description="Add an email address or domain to Lemlist's unsubscribed list. Domains must start with @ (e.g. @domain.com).",
                 inputSchema={
@@ -657,6 +687,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_unsubscribe",
                 description="Delete an email address or domain from Lemlist's unsubscribed list. Domains must start with @ (e.g. @domain.com).",
                 inputSchema={
@@ -672,6 +703,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_database_filters",
                 description=(
                     "Retrieve all available Lemlist database filters. "

@@ -1,4 +1,4 @@
-from peakflo.schemas.common import custom_field_schema, line_item_schema
+from .common import custom_field_schema, line_item_schema
 
 create_invoice_schema = {
     "type": "object",

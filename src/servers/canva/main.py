@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import (
     Resource,
@@ -477,6 +479,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         """
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_profile",
                 description="Get the current user's profile information including display name",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -489,6 +492,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["profile:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_details",
                 description="Get the current user's details including user ID and team ID",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -503,6 +507,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["profile:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_thread",
                 description="Get metadata for a comment thread",
                 inputSchema={
@@ -524,6 +529,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["comment:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_reply",
                 description="Reply to a comment on a design",
                 inputSchema={
@@ -546,6 +552,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["comment:write"],
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_thread",
                 description="Create a new comment thread on a design",
                 inputSchema={
@@ -568,6 +575,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["comment:write"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_replies",
                 description="List the replies to a comment on a design",
                 inputSchema={
@@ -591,6 +599,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["comment:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_reply",
                 description="Get a comment reply",
                 inputSchema={
@@ -613,6 +622,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["comment:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_design",
                 description="Get the metadata for one of the user's designs",
                 inputSchema={
@@ -631,6 +641,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["design:meta:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_designs",
                 description="List all the user's designs",
                 inputSchema={
@@ -666,6 +677,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["design:meta:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_design",
                 description="Create a new Canva design",
                 inputSchema={
@@ -700,6 +712,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["design:content:write"],
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_folder",
                 description="Create a new folder in the user's Projects",
                 inputSchema={
@@ -725,6 +738,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["folder:write"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_folder",
                 description="Get the metadata for a folder",
                 inputSchema={
@@ -743,6 +757,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["folder:read"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_folder",
                 description="Update a folder's metadata",
                 inputSchema={
@@ -764,6 +779,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 requiredScopes=["folder:write"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_folder",
                 description="Delete a folder",
                 inputSchema={

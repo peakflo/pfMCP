@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from src.utils.apify.util import authenticate_and_save_credentials, get_credentials
@@ -48,6 +50,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         return [
             # Actors
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_actor",
                 description="Create a new Actor",
                 inputSchema={
@@ -71,6 +74,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="build_actor",
                 description="Build an Actor from source code",
                 inputSchema={
@@ -94,6 +98,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_actors",
                 description="List all Actors",
                 inputSchema={
@@ -115,6 +120,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_actor",
                 description="Get metadata for one Actor",
                 inputSchema={
@@ -132,6 +138,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="run_actor",
                 description="Start an Actor run asynchronously",
                 inputSchema={
@@ -152,6 +159,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_actor_runs",
                 description="List runs for an Actor",
                 inputSchema={
@@ -170,6 +178,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_actor",
                 description="Delete an Actor",
                 inputSchema={
@@ -188,6 +197,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # Tasks
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tasks",
                 description="List all Tasks",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -202,6 +212,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_task",
                 description="Get a Task",
                 inputSchema={
@@ -219,6 +230,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_task",
                 description="Create a new Task",
                 inputSchema={
@@ -239,6 +251,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_task",
                 description="Update an existing Task",
                 inputSchema={
@@ -259,6 +272,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_task",
                 description="Delete a Task",
                 inputSchema={
@@ -276,6 +290,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_task_input",
                 description="Update input for a Task",
                 inputSchema={
@@ -294,6 +309,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="run_task",
                 description="Run a Task",
                 inputSchema={
@@ -314,6 +330,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_task_runs",
                 description="List runs for a Task",
                 inputSchema={
@@ -333,6 +350,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # Datasets
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_datasets",
                 description="List all Datasets",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -347,6 +365,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_dataset",
                 description="Delete a Dataset",
                 inputSchema={

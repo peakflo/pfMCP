@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from google.oauth2.credentials import Credentials
@@ -68,6 +70,7 @@ def create_server(user_id, api_key=None):
         """Register all supported tools for YouTube."""
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_video_details",
                 description="Get details of a video by ID",
                 inputSchema={
@@ -77,6 +80,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_channel_videos",
                 description="List videos for a channel",
                 inputSchema={
@@ -86,6 +90,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_video_statistics",
                 description="Get statistics for a video",
                 inputSchema={
@@ -95,6 +100,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_videos",
                 description="Search videos across YouTube",
                 inputSchema={
@@ -104,6 +110,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_channel_details",
                 description="Get details for a channel",
                 inputSchema={
@@ -113,6 +120,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_channel_playlists",
                 description="List playlists of a channel",
                 inputSchema={
@@ -122,6 +130,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_channel_statistics",
                 description="Get statistics for a channel",
                 inputSchema={
@@ -131,6 +140,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_playlist_items",
                 description="List videos in a playlist",
                 inputSchema={
@@ -140,6 +150,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_playlist_details",
                 description="Get details of a playlist",
                 inputSchema={

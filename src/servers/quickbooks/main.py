@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 from datetime import datetime, timedelta
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -278,6 +280,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_customers",
                 description="Search for customers by name, email, or phone",
                 inputSchema={
@@ -296,6 +299,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="analyze_sred",
                 description="Analyze expenses for potential SR&ED eligibility",
                 inputSchema={
@@ -314,6 +318,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="analyze_cash_flow",
                 description="Analyze cash flow trends and patterns",
                 inputSchema={
@@ -332,6 +337,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="find_duplicate_transactions",
                 description="Identify potential duplicate transactions",
                 inputSchema={
@@ -354,6 +360,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="analyze_customer_payment_patterns",
                 description="Analyze customer payment behavior",
                 inputSchema={
@@ -371,6 +378,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="generate_financial_metrics",
                 description="Generate key financial metrics and ratios",
                 inputSchema={

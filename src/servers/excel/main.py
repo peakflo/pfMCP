@@ -14,6 +14,8 @@ sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
 import httpx
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -225,6 +227,7 @@ def create_server(user_id, api_key=None):
         """List available tools for Excel"""
         return [
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_workbook",
                 description="Create a new Excel workbook in OneDrive",
                 inputSchema={
@@ -252,6 +255,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_worksheets",
                 description="List all worksheets in an Excel workbook",
                 inputSchema={
@@ -275,6 +279,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_worksheet",
                 description="Add a new worksheet to an Excel workbook",
                 inputSchema={
@@ -302,6 +307,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_worksheet",
                 description="Read data from a worksheet",
                 inputSchema={
@@ -333,6 +339,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_cells",
                 description="Update cell values in a worksheet",
                 inputSchema={
@@ -367,6 +374,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_formula",
                 description="Add a formula to a cell in a worksheet",
                 inputSchema={
@@ -402,6 +410,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_row",
                 description="Add a row to the end of a worksheet",
                 inputSchema={
@@ -434,6 +443,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_table",
                 description="Create a new table in a worksheet",
                 inputSchema={
@@ -474,6 +484,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_table_row",
                 description="Add a row to a table",
                 inputSchema={
@@ -509,6 +520,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="find_row",
                 description="Find a row by column value",
                 inputSchema={
@@ -543,6 +555,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="find_or_create_row",
                 description="Find a row by column value or create it if not found",
                 inputSchema={
@@ -587,6 +600,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_row",
                 description="Update a specific row in a worksheet",
                 inputSchema={
@@ -622,6 +636,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_worksheet_row",
                 description="Delete a row from a worksheet",
                 inputSchema={
@@ -653,6 +668,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tables",
                 description="List all tables in an Excel workbook",
                 inputSchema={
@@ -680,6 +696,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_table",
                 description="Get table metadata",
                 inputSchema={
@@ -711,6 +728,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_table_rows",
                 description="List rows in a table",
                 inputSchema={
@@ -742,6 +760,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_table_column",
                 description="Add a column to a table",
                 inputSchema={
@@ -782,6 +801,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_table_column",
                 description="Update data in a table column",
                 inputSchema={
@@ -828,6 +848,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_table",
                 description="Delete a table (data remains, only deletes the table object)",
                 inputSchema={
@@ -859,6 +880,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="download_workbook",
                 description="Get a download URL for the workbook",
                 inputSchema={
@@ -882,6 +904,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_workbooks",
                 description="Search for workbooks",
                 inputSchema={

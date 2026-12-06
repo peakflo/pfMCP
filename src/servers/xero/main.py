@@ -17,6 +17,8 @@ from pathlib import Path
 from datetime import datetime, timedelta
 
 import httpx
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -395,6 +397,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
         return [
             # ==================== LIST OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_accounts",
                 description="Retrieve a list of accounts (chart of accounts) from Xero. Supports filtering by account type and class for validation of account codes.",
                 inputSchema={
@@ -424,6 +427,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_contacts",
                 description="Retrieve a list of contacts from Xero",
                 inputSchema={
@@ -442,6 +446,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_invoices",
                 description="Retrieve a list of invoices from Xero",
                 inputSchema={
@@ -472,6 +477,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_items",
                 description="Retrieve a list of items from Xero",
                 inputSchema={
@@ -480,6 +486,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payments",
                 description="Retrieve a list of payments from Xero",
                 inputSchema={
@@ -494,6 +501,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_quotes",
                 description="Retrieve a list of quotes from Xero",
                 inputSchema={
@@ -508,6 +516,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_purchase_orders",
                 description="Retrieve a list of purchase orders from Xero",
                 inputSchema={
@@ -544,6 +553,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_credit_notes",
                 description="Retrieve a list of credit notes from Xero",
                 inputSchema={
@@ -558,6 +568,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_bank_transactions",
                 description="Retrieve a list of bank account transactions from Xero. Supports filtering by status (e.g., AUTHORISED for unreconciled transactions) and bank account.",
                 inputSchema={
@@ -581,6 +592,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_bank_transfers",
                 description="Retrieve a list of bank transfers from Xero",
                 inputSchema={
@@ -606,6 +618,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_batch_payments",
                 description="Retrieve a list of batch payments from Xero",
                 inputSchema={
@@ -631,6 +644,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_overpayments",
                 description="Retrieve a list of overpayments from Xero",
                 inputSchema={
@@ -672,6 +686,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_prepayments",
                 description="Retrieve a list of prepayments from Xero",
                 inputSchema={
@@ -713,6 +728,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_manual_journals",
                 description="Retrieve a list of manual journals from Xero",
                 inputSchema={
@@ -727,6 +743,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tax_rates",
                 description="Retrieve a list of tax rates from Xero",
                 inputSchema={
@@ -735,6 +752,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tracking_categories",
                 description="Retrieve a list of tracking categories from Xero",
                 inputSchema={
@@ -743,6 +761,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_contact_groups",
                 description="Retrieve a list of contact groups from Xero",
                 inputSchema={
@@ -751,6 +770,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_organisation_details",
                 description="Retrieve details about the connected Xero organisation",
                 inputSchema={
@@ -759,6 +779,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_profit_and_loss",
                 description="Retrieve a profit and loss report from Xero",
                 inputSchema={
@@ -785,6 +806,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_report_balance_sheet",
                 description="Retrieve a balance sheet report from Xero",
                 inputSchema={
@@ -807,6 +829,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_trial_balance",
                 description="Retrieve a trial balance report from Xero",
                 inputSchema={
@@ -820,6 +843,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_aged_receivables_by_contact",
                 description="Retrieve aged receivables report for a specific contact",
                 inputSchema={
@@ -834,6 +858,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_aged_payables_by_contact",
                 description="Retrieve aged payables report for a specific contact",
                 inputSchema={
@@ -848,6 +873,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payroll_employees",
                 description="Retrieve a list of payroll employees from Xero (NZ/UK only)",
                 inputSchema={
@@ -862,6 +888,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payroll_employee_leave",
                 description="Retrieve a payroll employee's leave records (NZ/UK only)",
                 inputSchema={
@@ -876,6 +903,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payroll_employee_leave_balances",
                 description="Retrieve a payroll employee's leave balances (NZ/UK only)",
                 inputSchema={
@@ -890,6 +918,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payroll_leave_types",
                 description="Retrieve a list of all available leave types in Xero Payroll (NZ/UK only)",
                 inputSchema={
@@ -898,6 +927,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_timesheets",
                 description="Retrieve a list of payroll timesheets from Xero (NZ/UK only)",
                 inputSchema={
@@ -913,6 +943,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
             ),
             # ==================== CREATE OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_contact",
                 description="Create a new contact in Xero",
                 inputSchema={
@@ -943,6 +974,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_invoice",
                 description="Create a new invoice in Xero",
                 inputSchema={
@@ -1030,6 +1062,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_item",
                 description="Create a new item in Xero",
                 inputSchema={
@@ -1080,6 +1113,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_payment",
                 description="Create a new payment in Xero",
                 inputSchema={
@@ -1110,6 +1144,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_quote",
                 description="Create a new quote in Xero",
                 inputSchema={
@@ -1175,6 +1210,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_purchase_order",
                 description="Create a new purchase order in Xero",
                 inputSchema={
@@ -1246,6 +1282,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_bank_transaction",
                 description="Create a new bank transaction in Xero",
                 inputSchema={
@@ -1312,6 +1349,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_credit_note",
                 description="Create a new credit note in Xero",
                 inputSchema={
@@ -1360,6 +1398,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
             ),
             # ==================== TRANSFER & BATCH OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_bank_transfer",
                 description="Create a bank transfer between two bank accounts in Xero. Used for internal funds movement (e.g., transferring from Operating to Savings, or replenishing Petty Cash).",
                 inputSchema={
@@ -1391,6 +1430,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_batch_payment",
                 description="Create a batch payment in Xero to pay multiple invoices in a single transaction. Used for reconciliation when one bank line matches multiple invoices.",
                 inputSchema={
@@ -1441,6 +1481,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_overpayment",
                 description="Create an overpayment transaction in Xero. Used when a payment received or made exceeds the invoice balance. Creates a RECEIVE-OVERPAYMENT (customer overpaid) or SPEND-OVERPAYMENT (supplier overpaid) bank transaction.",
                 inputSchema={
@@ -1515,6 +1556,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_prepayment",
                 description="Create a prepayment transaction in Xero. Used for advance payments before an invoice is raised. Creates a RECEIVE-PREPAYMENT (customer paid in advance) or SPEND-PREPAYMENT (we paid supplier in advance) bank transaction.",
                 inputSchema={
@@ -1589,6 +1631,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_manual_journal",
                 description="Create a new manual journal in Xero",
                 inputSchema={
@@ -1646,6 +1689,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_payroll_timesheet",
                 description="Create a new payroll timesheet in Xero (NZ/UK only)",
                 inputSchema={
@@ -1692,6 +1736,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_tracking_category",
                 description="Create a new tracking category in Xero",
                 inputSchema={
@@ -1706,6 +1751,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_tracking_option",
                 description="Create a new tracking option within a tracking category",
                 inputSchema={
@@ -1725,6 +1771,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
             ),
             # ==================== UPDATE OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact",
                 description="Update an existing contact in Xero",
                 inputSchema={
@@ -1771,6 +1818,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_invoice",
                 description="Update an existing draft invoice in Xero (only DRAFT invoices can be updated)",
                 inputSchema={
@@ -1823,6 +1871,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_item",
                 description="Update an existing item in Xero",
                 inputSchema={
@@ -1869,6 +1918,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_quote",
                 description="Update an existing draft quote in Xero (only DRAFT quotes can be updated)",
                 inputSchema={
@@ -1915,6 +1965,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_purchase_order",
                 description="Update an existing draft purchase order in Xero (only DRAFT purchase orders can be updated)",
                 inputSchema={
@@ -1986,6 +2037,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_bank_transaction",
                 description="Update an existing bank transaction in Xero",
                 inputSchema={
@@ -2028,6 +2080,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_credit_note",
                 description="Update an existing draft credit note in Xero (only DRAFT credit notes can be updated)",
                 inputSchema={
@@ -2070,6 +2123,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_manual_journal",
                 description="Update an existing manual journal in Xero",
                 inputSchema={
@@ -2106,6 +2160,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_tracking_category",
                 description="Update an existing tracking category in Xero",
                 inputSchema={
@@ -2124,6 +2179,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_tracking_options",
                 description="Update tracking options within a tracking category",
                 inputSchema={
@@ -2146,6 +2202,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_payroll_timesheet_line",
                 description="Update a line on an existing payroll timesheet (NZ/UK only)",
                 inputSchema={
@@ -2175,6 +2232,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_payroll_timesheet_line",
                 description="Add a new line to an existing payroll timesheet (NZ/UK only)",
                 inputSchema={
@@ -2205,6 +2263,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
             ),
             # ==================== OTHER OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="approve_payroll_timesheet",
                 description="Approve a payroll timesheet (NZ/UK only)",
                 inputSchema={
@@ -2219,6 +2278,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="revert_payroll_timesheet",
                 description="Revert an approved payroll timesheet back to draft (NZ/UK only)",
                 inputSchema={
@@ -2233,6 +2293,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_payroll_timesheet",
                 description="Delete a payroll timesheet (NZ/UK only)",
                 inputSchema={
@@ -2247,6 +2308,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_payroll_timesheet",
                 description="Retrieve a specific payroll timesheet by ID (NZ/UK only)",
                 inputSchema={
@@ -2262,6 +2324,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
             ),
             # ==================== ATTACHMENT OPERATIONS ====================
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_attachments",
                 description="List all attachments for a Xero entity (invoice, credit note, contact, etc.)",
                 inputSchema={
@@ -2281,6 +2344,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_attachment",
                 description="Get a temporary download URL for a Xero attachment",
                 inputSchema={
@@ -2308,6 +2372,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_attachment",
                 description="Create a new attachment on a supported Xero entity from base64-encoded file content",
                 inputSchema={
@@ -2347,6 +2412,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="upload_attachment",
                 description="Update or overwrite an existing Xero attachment from base64-encoded file content",
                 inputSchema={
@@ -2382,6 +2448,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_invoice_pdf",
                 description="Download the rendered PDF of a Xero invoice and return a temporary download URL",
                 inputSchema={
@@ -2396,6 +2463,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="email_invoice",
                 description="Send a copy of an invoice to its related contact via Xero email",
                 inputSchema={

@@ -9,6 +9,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 import requests
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent, Tool
 
@@ -279,6 +281,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         }
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_datasets",
                 description="List accessible BigQuery datasets in a project",
                 inputSchema={
@@ -288,6 +291,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tables",
                 description="List tables in a BigQuery dataset",
                 inputSchema={
@@ -301,6 +305,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_table",
                 description="Get BigQuery table metadata and schema",
                 inputSchema={
@@ -314,6 +319,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="run_query",
                 description="Run GoogleSQL in BigQuery; statements may modify data. Defaults to a 1 GB billing limit. If jobComplete is false, call get_query_results with the returned jobReference.jobId and location.",
                 inputSchema={
@@ -332,6 +338,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_query_results",
                 description="Get or page results for a BigQuery query job",
                 inputSchema={

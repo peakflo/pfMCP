@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from src.auth.factory import create_auth_client
@@ -107,6 +109,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="retrieve_reddit_post",
                 description="Fetch top posts in a subreddit with optional size limit.",
                 inputSchema={
@@ -123,6 +126,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_reddit_post_details",
                 description="Get detailed content about a specific Reddit post",
                 inputSchema={
@@ -134,6 +138,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_reddit_post",
                 description="Create a new Reddit post",
                 inputSchema={
@@ -147,6 +152,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_post_comments",
                 description="Fetch comments for a specific Reddit post",
                 inputSchema={
@@ -160,6 +166,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="edit_reddit_post",
                 description="Edit a specific Reddit post",
                 inputSchema={
@@ -172,6 +179,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_reddit_comment",
                 description="Create a new Reddit comment on a specific post",
                 inputSchema={
@@ -184,6 +192,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="edit_reddit_comment",
                 description="Edit a specific Reddit comment",
                 inputSchema={
@@ -196,6 +205,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_reddit_post",
                 description="Delete a specific Reddit post",
                 inputSchema={
@@ -205,6 +215,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_reddit_comment",
                 description="Delete a specific Reddit comment",
                 inputSchema={

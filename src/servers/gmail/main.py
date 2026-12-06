@@ -18,6 +18,8 @@ import logging
 import re
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -395,6 +397,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing email tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_emails",
                 description="Search and read emails in Gmail with full text body and attachment information. Supports structured JSON output for programmatic consumption.",
                 inputSchema={
@@ -440,6 +443,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_email",
                 description="Send an email through Gmail with optional attachments",
                 inputSchema={
@@ -493,6 +497,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="forward_email",
                 description="Forward an email to recipients, preserving original content and attachments",
                 inputSchema={
@@ -527,6 +532,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_email",
                 description="Update email labels (mark as read/unread, move to folders)",
                 inputSchema={
@@ -551,6 +557,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_attachment",
                 description="Get a temporary download URL for an email attachment",
                 inputSchema={

@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -150,6 +152,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="split_document",
                 description="Split a document into sections based on provided criteria",
                 inputSchema={
@@ -242,6 +245,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="split_document_async",
                 description="Split a document asynchronously into sections based on provided criteria",
                 inputSchema={
@@ -354,6 +358,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="parse_document",
                 description="Parse a document to extract its content",
                 inputSchema={
@@ -439,6 +444,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="parse_document_async",
                 description="Parse a document asynchronously to extract its content",
                 inputSchema={
@@ -544,6 +550,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="extract_data",
                 description="Extract structured data from a document based on a provided schema",
                 inputSchema={
@@ -626,6 +633,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="extract_data_async",
                 description="Extract structured data asynchronously from a document based on a provided schema",
                 inputSchema={
@@ -728,6 +736,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_job_status",
                 description="Check the status of an asynchronous job",
                 inputSchema={
@@ -742,6 +751,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_job",
                 description="Cancel an ongoing job",
                 inputSchema={
@@ -756,6 +766,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="upload_document",
                 description="Upload a document to Reducto",
                 inputSchema={
@@ -774,6 +785,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_version",
                 description="Get the Reducto API version",
                 inputSchema={
@@ -782,6 +794,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="webhook_portal",
                 description="Configure webhook portal for receiving job notifications",
                 inputSchema={

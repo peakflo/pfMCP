@@ -19,6 +19,8 @@ import aiohttp
 from google.cloud import firestore
 from google.oauth2 import service_account
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -384,6 +386,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="query_collection",
                 description="Query a Firestore collection with advanced filtering, ordering, and pagination. Use this to search for documents that match specific criteria, sort results, and limit the number of returned documents. Perfect for finding specific data within a collection.\n\nUsage Examples:\n- Find all users with status 'active': collection_path='users', filters=[{field:'status', op:'EQUAL', compare_value:{string_value:'active'}}]\n- Get recent orders: collection_path='orders', order={orderBy:'created_at', orderByDirection:'DESCENDING'}, limit=20\n- Search by email: collection_path='users', filters=[{field:'email', op:'EQUAL', compare_value:{string_value:'user@example.com'}}]\n- Filter by timestamp (using date_value): collection_path='orders', filters=[{field:'created_at', op:'GREATER_THAN', compare_value:{date_value:'2023-10-23T00:00:00Z'}}]\n- Get orders from last week: collection_path='orders', filters=[{field:'created_at', op:'GREATER_THAN_OR_EQUAL', compare_value:{date_value:'2023-10-16T00:00:00Z'}}]\n- Return only selected fields: collection_path='companies/tenant/accounts', select_fields='code,name,accountName'",
                 inputSchema={
@@ -493,6 +496,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_document",
                 description="Retrieve a specific Firestore document by its full path. Use this when you know the exact document ID and want to fetch a single document's data. Perfect for getting detailed information about a specific record.\n\nUsage Examples:\n- Get user profile: document_path='users/123'\n- Get company details: document_path='companies/abc-456'\n- Get order information: document_path='orders/order-789'",
                 inputSchema={
@@ -515,6 +519,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_collections",
                 description="List all top-level collections in the Firestore database. Use this to discover what collections are available before querying or to get an overview of your database structure. Returns collection names only.\n\nUsage Examples:\n- Discover available collections: No parameters needed\n- Get database overview: Use before querying to see what data is available\n- Check if a collection exists: Look for specific collection names in the results",
                 inputSchema={
@@ -533,6 +538,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_document",
                 description="Create a new document in a Firestore collection. Use this to add new records to your database. The document_data must contain actual field values - it cannot be empty. Supports complex field types like timestamps and document references using special syntax.\n\nIMPORTANT: document_data must contain real data with field names and values. Do not send empty objects.\n\nUsage Examples:\n- Create a user: collection_path='users', document_data={name:'John Doe', email:'john@example.com', created_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Create with reference: collection_path='orders', document_data={user_id:{_type:'reference', _value:'users/123'}, amount:99.99, status:'pending'}\n- Simple document: collection_path='products', document_data={name:'Widget', price:29.99, active:true, category:'electronics'}\n- With nested data: collection_path='profiles', document_data={user:{name:'Jane', age:30}, settings:{theme:'dark', notifications:true}}",
                 inputSchema={
@@ -560,6 +566,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_document",
                 description="Update an existing document in Firestore. Use this to modify existing records. The document_data must contain actual field values to update - it cannot be empty. Supports complex field types like timestamps and document references using special syntax.\n\nIMPORTANT: document_data must contain real field names and values to update. Do not send empty objects.\n\nUsage Examples:\n- Update user email: document_path='users/123', document_data={email:'newemail@example.com', updated_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Update with reference: document_path='orders/456', document_data={status:'shipped', shipped_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}, tracking_number:'TRK123'}\n- Simple update: document_path='products/789', document_data={price:39.99, in_stock:false, last_updated:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Update multiple fields: document_path='users/456', document_data={name:'Jane Smith', age:31, active:true, profile:{bio:'Updated bio', location:'New York'}}",
                 inputSchema={

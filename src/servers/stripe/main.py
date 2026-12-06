@@ -13,6 +13,8 @@ import logging
 from pathlib import Path
 
 import stripe
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -78,21 +80,25 @@ def create_server(user_id, api_key=None):
         """
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_customers",
                 description="List customers from Stripe",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="retrieve_balance",
                 description="Retrieve current balance",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_subscriptions",
                 description="List subscriptions",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_payment_intent",
                 description="Create a payment intent",
                 inputSchema={
@@ -105,6 +111,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_subscription",
                 description="Update a subscription",
                 inputSchema={
@@ -117,16 +124,19 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_payment_intents",
                 description="List payment intents",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_charges",
                 description="List charges",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_customer",
                 description="Create a new customer",
                 inputSchema={
@@ -173,6 +183,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_invoice",
                 description="Create a draft invoice",
                 inputSchema={
@@ -182,11 +193,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_invoices",
                 description="List invoices",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="retrieve_customer",
                 description="Retrieve customer info",
                 inputSchema={
@@ -196,6 +209,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_product",
                 description="Create a new product",
                 inputSchema={
@@ -205,6 +219,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="confirm_payment_intent",
                 description="Confirm payment intent",
                 inputSchema={
@@ -214,11 +229,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_products",
                 description="List products",
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_subscription",
                 description="Cancel a subscription",
                 inputSchema={
@@ -228,6 +245,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="retrieve_subscription",
                 description="Retrieve subscription",
                 inputSchema={
@@ -237,6 +255,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_price",
                 description="Create a price for a product",
                 inputSchema={
@@ -266,6 +285,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_subscription",
                 description="Create subscription for a customer",
                 inputSchema={
@@ -278,6 +298,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_customer",
                 description="Update a customer's information",
                 inputSchema={
@@ -290,6 +311,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_payment_method",
                 description="Create a new payment method",
                 inputSchema={
@@ -347,6 +369,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="attach_payment_method",
                 description="Attach a payment method to a customer",
                 inputSchema={

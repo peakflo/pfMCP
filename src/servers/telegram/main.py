@@ -31,6 +31,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import logging
 
 import httpx
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent, Tool
 
@@ -745,11 +747,13 @@ def _media_properties(field: str, url_note: str) -> Dict[str, Any]:
 def tool_definitions() -> List[Tool]:
     return [
         Tool(
+            annotations=tool_annotations("read_only"),
             name="get_bot_info",
             description="Get the connected bot's profile (getMe)",
             inputSchema={"type": "object", "properties": {}},
         ),
         Tool(
+            annotations=tool_annotations("read_only"),
             name="get_chat",
             description="Get details of a chat, group or channel the bot is in",
             inputSchema={
@@ -759,6 +763,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("read_only"),
             name="get_chat_member_count",
             description="Count the members of a group or channel",
             inputSchema={
@@ -768,6 +773,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("read_only"),
             name="get_chat_administrators",
             description="List the administrators of a group or channel",
             inputSchema={
@@ -777,6 +783,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="send_message",
             description="Send a text message from the bot",
             inputSchema={
@@ -799,6 +806,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="send_document",
             description=(
                 "Send a file. Give exactly one of file_url, file_id or "
@@ -815,6 +823,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="send_photo",
             description=(
                 "Send a photo. Give exactly one of file_url, file_id or "
@@ -829,6 +838,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("destructive"),
             name="edit_message_text",
             description="Edit the text (and buttons) of a message the bot sent",
             inputSchema={
@@ -844,6 +854,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("destructive"),
             name="delete_message",
             description=(
                 "Delete a message. Bots can delete their own messages, and other "
@@ -859,6 +870,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="forward_message",
             description="Forward a message to another chat, showing its origin",
             inputSchema={
@@ -874,6 +886,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="copy_message",
             description=(
                 "Copy a message to another chat without the forward header, "
@@ -898,6 +911,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="pin_chat_message",
             description="Pin a message (the bot needs the pin right in groups)",
             inputSchema={
@@ -914,6 +928,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("destructive"),
             name="unpin_chat_message",
             description="Unpin a message, or the most recent pin if no message_id",
             inputSchema={
@@ -926,6 +941,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("read_only"),
             name="get_file",
             description="Get metadata (size, path) of a file by its file_id",
             inputSchema={
@@ -940,6 +956,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("read_only"),
             name="download_file",
             description=(
                 "Download a file by its file_id and return it base64-encoded "
@@ -957,6 +974,7 @@ def tool_definitions() -> List[Tool]:
             },
         ),
         Tool(
+            annotations=tool_annotations("additive"),
             name="create_chat_invite_link",
             description="Create an invite link for a group or channel (bot is admin)",
             inputSchema={

@@ -9,6 +9,8 @@ import requests
 from typing import List
 import logging
 from pathlib import Path
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -54,6 +56,7 @@ def create_server(user_id, api_key=None):
         logger.info("Listing tools for user: %s", server.user_id)
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_actions",
                 description="List all actions in a PostHog project",
                 inputSchema={
@@ -71,6 +74,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_action",
                 description="Create a new action in PostHog",
                 inputSchema={
@@ -121,6 +125,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_action",
                 description="Get details of a specific action",
                 inputSchema={
@@ -143,6 +148,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_action",
                 description="Update an existing action",
                 inputSchema={
@@ -190,6 +196,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="capture_event",
                 description="Capture a custom event with properties",
                 inputSchema={
@@ -220,6 +227,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="identify_user",
                 description="Create or update a user profile with properties",
                 inputSchema={
@@ -246,6 +254,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="check_feature_flag",
                 description="Check if a feature flag is enabled for a user",
                 inputSchema={
@@ -276,6 +285,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_feature_flag_payload",
                 description="Get the payload of a feature flag for a user",
                 inputSchema={
@@ -306,6 +316,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_all_flags",
                 description="Get all feature flags enabled for a user",
                 inputSchema={
@@ -332,6 +343,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="group_identify",
                 description="Create or update a group profile with properties",
                 inputSchema={
@@ -362,6 +374,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="capture_group_event",
                 description="Capture an event associated with a group",
                 inputSchema={
@@ -400,6 +413,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_annotations",
                 description="List all annotations in a PostHog project",
                 inputSchema={
@@ -417,6 +431,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_annotation",
                 description="Create a new annotation in PostHog",
                 inputSchema={
@@ -459,6 +474,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_annotation",
                 description="Get details of a specific annotation",
                 inputSchema={
@@ -481,6 +497,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_annotation",
                 description="Update an existing annotation",
                 inputSchema={
@@ -520,6 +537,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_cohorts",
                 description="List all cohorts in a PostHog project",
                 inputSchema={
@@ -537,6 +555,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_cohort",
                 description="Create a new cohort in PostHog",
                 inputSchema={
@@ -625,6 +644,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_cohort",
                 description="Get details of a specific cohort",
                 inputSchema={
@@ -647,6 +667,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_cohort",
                 description="Update an existing cohort",
                 inputSchema={
@@ -738,6 +759,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_cohort",
                 description="Delete a cohort",
                 inputSchema={
@@ -760,6 +782,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_dashboards",
                 description="List all dashboards in a PostHog project",
                 inputSchema={
@@ -777,6 +800,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_dashboard",
                 description="Create a new dashboard in PostHog",
                 inputSchema={
@@ -807,6 +831,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_dashboard",
                 description="Get details of a specific dashboard",
                 inputSchema={
@@ -829,6 +854,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_dashboard",
                 description="Update an existing dashboard",
                 inputSchema={
@@ -863,6 +889,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_dashboard",
                 description="Delete a dashboard",
                 inputSchema={
@@ -885,6 +912,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_dashboard_collaborators",
                 description="List all collaborators of a dashboard",
                 inputSchema={
@@ -899,6 +927,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_dashboard_collaborator",
                 description="Add a collaborator to a dashboard",
                 inputSchema={
@@ -922,6 +951,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_dashboard_sharing",
                 description="Get sharing settings of a dashboard",
                 inputSchema={
@@ -936,6 +966,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_persons",
                 description="List all persons in a PostHog project",
                 inputSchema={
@@ -962,6 +993,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_person",
                 description="Get details of a specific person",
                 inputSchema={
@@ -984,6 +1016,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_experiments",
                 description="List all experiments in a PostHog project",
                 inputSchema={
@@ -1001,6 +1034,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_experiment",
                 description="Create a new experiment in PostHog",
                 inputSchema={
@@ -1054,6 +1088,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_experiment",
                 description="Get details of a specific experiment",
                 inputSchema={
@@ -1076,6 +1111,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_experiment",
                 description="Update an existing experiment",
                 inputSchema={
@@ -1119,6 +1155,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="check_experiments_requiring_flag",
                 description="Get experiments that require flag implementation",
                 inputSchema={
@@ -1127,6 +1164,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_insights",
                 description="List all insights in a PostHog project",
                 inputSchema={
@@ -1144,6 +1182,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_insight",
                 description="Create a new insight in PostHog",
                 inputSchema={
@@ -1174,6 +1213,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_insight_sharing",
                 description="Get sharing settings of a specific insight",
                 inputSchema={
@@ -1188,6 +1228,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_insight",
                 description="Get details of a specific insight",
                 inputSchema={
@@ -1210,6 +1251,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_insight",
                 description="Update an existing insight",
                 inputSchema={
@@ -1244,6 +1286,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_insight_activity",
                 description="Get activity history for a specific insight",
                 inputSchema={
@@ -1258,6 +1301,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="mark_insight_viewed",
                 description="Mark an insight as viewed",
                 inputSchema={
@@ -1272,6 +1316,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_insights_activity",
                 description="Get activity history for all insights",
                 inputSchema={
@@ -1280,6 +1325,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_trend_insights",
                 description="Get trend insights",
                 inputSchema={
@@ -1288,6 +1334,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_trend_insight",
                 description="Create a trend insight",
                 inputSchema={

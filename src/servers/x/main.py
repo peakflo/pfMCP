@@ -14,6 +14,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -74,6 +76,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_recent_tweet",
                 description="Search for recent tweets (last 7 days) matching a query",
                 inputSchema={
@@ -150,6 +153,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_profile",
                 description="Get an X user's profile information",
                 inputSchema={
@@ -164,6 +168,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_posts",
                 description="Get a user's posts (tweets created by the user)",
                 inputSchema={
@@ -215,6 +220,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_home_timeline",
                 description="Get a user's home timeline (tweets from users they follow)",
                 inputSchema={
@@ -266,6 +272,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_mentions",
                 description="Get tweets that mention a specific user",
                 inputSchema={
@@ -317,6 +324,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_tweet_by_id",
                 description="Look up a specific tweet by its ID",
                 inputSchema={
@@ -361,6 +369,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_tweet",
                 description="Create a new tweet on behalf of the authenticated user",
                 inputSchema={
@@ -401,6 +410,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_tweet",
                 description="Delete a tweet by ID",
                 inputSchema={
