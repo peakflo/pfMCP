@@ -29,3 +29,5 @@ __pycache__/
 # Documentation
 *.md
 !README.md
+
+gha-creds-*.json
