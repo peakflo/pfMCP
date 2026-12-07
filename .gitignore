@@ -183,3 +183,5 @@ oauth.keys.json
 
 poetry.lock
 pyproject.toml
+
+gha-creds-*.json
