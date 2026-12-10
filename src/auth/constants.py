@@ -69,5 +69,11 @@ SERVICE_NAME_MAP = {
         "nango_service_name": "telegram",
         "auth_type": AUTH_TYPE_API_KEY,
     },
+    # SAP Business One Service Layer: Nango built-in "sap-business-one"
+    # provider (TWO_STEP). The server calls the Nango proxy, which logs in and
+    # sends the session cookie, so it never reads these credentials itself.
+    "sap-business-one": {
+        "nango_service_name": "sap-business-one",
+    },
     # # Add more mappings as needed
 }
