@@ -55,6 +55,12 @@ async def test_every_provider_declares_all_hints(factories, provider, monkeypatc
 @pytest.mark.parametrize(
     "provider,name,read_only,destructive",
     [
+        ("sap-business-one", "list_business_partners", True, False),
+        ("sap-business-one", "get_business_partner", True, False),
+        ("sap-business-one", "list_documents", True, False),
+        ("sap-business-one", "get_document", True, False),
+        ("sap-business-one", "query_entities", True, False),
+        ("sap-business-one", "get_entity", True, False),
         ("stripe", "create_invoice", False, True),
         ("stripe", "create_price", False, True),
         ("stripe", "create_customer", False, True),
