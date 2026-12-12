@@ -1,18 +1,19 @@
-# This is a basic workflow to help you get started with Actions
-
 name: Cloud functions deploy
 
-# Controls when the action will run. Triggers the workflow on push
-# events but only for the master branch
 on:
   push:
     branches: [main]
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   deploy_cloud_function:
     name: Deploy Cloud Function
     runs-on: ubicloud-standard-2
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+    env:
+      IMAGE: us-central1-docker.pkg.dev/absolute-test-project/cloud-run-source-deploy/pf-mcp:${{ github.sha }}
     steps:
       - name: Cancel Previous Runs
         uses: styfle/cancel-workflow-action@0.12.1
@@ -24,35 +25,56 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Add secrets to env
+      - name: Prepare runtime environment
+        env:
+          NANGO_SECRET_KEY: ${{ secrets.INT_NANGO_SECRET_KEY }}
+          PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.INT_PF_MCP_CREDENTIAL_BROKER_SECRET }}
+          NANGO_HOST: ${{ vars.INT_NANGO_HOST || 'https://api.nango.dev' }}
+          PEAKFLO_API_BASE_URL: https://stage-api.peakflo.co/v1
+          PEAKFLO_BILLING_API_BASE_URL: https://stage-billing-api.peakflo.co/v1
+          PEAKFLO_STORAGE_BUCKET: peakflo.appspot.com
+          GCS_BUCKET_NAME: ${{ vars.INT_GCS_BUCKET_NAME }}
+          GMAIL_PUBSUB_TOPIC: ${{ vars.INT_GMAIL_PUBSUB_TOPIC }}
+          OUTLOOK_WEBHOOK_URL: ${{ vars.INT_OUTLOOK_WEBHOOK_URL }}
+          PEAKFLO_AI_SLACK_BOT_USER_ID: ${{ vars.PEAKFLO_AI_SLACK_BOT_USER_ID }}
         run: |
-          echo "ANTHROPIC_API_KEY: ${{ secrets.INT_ANTHROPIC_API_KEY }}" >> .envstage.yaml
-          echo "NANGO_SECRET_KEY: ${{ secrets.INT_NANGO_SECRET_KEY }}" >> .envstage.yaml
-          echo "PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.INT_PF_MCP_CREDENTIAL_BROKER_SECRET }}" >> .envstage.yaml
-          echo "NANGO_HOST: ${{ vars.INT_NANGO_HOST || 'https://api.nango.dev' }}" >> .envstage.yaml
-          echo 'PEAKFLO_API_BASE_URL: "https://stage-api.peakflo.co/v1"' >> .envstage.yaml
-          echo 'PEAKFLO_BILLING_API_BASE_URL: "https://stage-billing-api.peakflo.co/v1"' >> .envstage.yaml
-          echo 'PEAKFLO_STORAGE_BUCKET: "peakflo.appspot.com"' >> .envstage.yaml
-          echo "GCS_BUCKET_NAME: ${{ vars.INT_GCS_BUCKET_NAME }}" >> .envstage.yaml
-          echo "GMAIL_PUBSUB_TOPIC: ${{ vars.INT_GMAIL_PUBSUB_TOPIC }}" >> .envstage.yaml
-          echo "OUTLOOK_WEBHOOK_URL: ${{ vars.INT_OUTLOOK_WEBHOOK_URL }}" >> .envstage.yaml
-          echo "PEAKFLO_AI_SLACK_BOT_USER_ID: ${{ vars.PEAKFLO_AI_SLACK_BOT_USER_ID }}" >> .envstage.yaml
+          python3 - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+
+          keys = (
+              "NANGO_SECRET_KEY", "PF_MCP_CREDENTIAL_BROKER_SECRET", "NANGO_HOST",
+              "PEAKFLO_API_BASE_URL", "PEAKFLO_BILLING_API_BASE_URL", "PEAKFLO_STORAGE_BUCKET",
+              "GCS_BUCKET_NAME", "GMAIL_PUBSUB_TOPIC", "OUTLOOK_WEBHOOK_URL", "PEAKFLO_AI_SLACK_BOT_USER_ID",
+          )
+          env_file = Path(os.environ["RUNNER_TEMP"]) / "pf-mcp-env.yaml"
+          defaults = Path(".envstage.yaml").read_text().rstrip()
+          values = "\n".join(f"{key}: {json.dumps(os.environ[key])}" for key in keys)
+          env_file.write_text(f"{defaults}\n{values}\n")
+          PYTHON
 
       - name: GCP Auth
         uses: google-github-actions/auth@v2.1.2
         with:
-          credentials_json: ${{ secrets.INT_GCP_SA_KEY }}
+          project_id: absolute-test-project
+          workload_identity_provider: projects/1013802707191/locations/global/workloadIdentityPools/github-pfmcp-stage/providers/pfmcp-cloudrun
+          service_account: github-pfmcp-ci@absolute-test-project.iam.gserviceaccount.com
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
-        with:
-          project_id: ${{ vars.INT_GCP_PROJECT_ID }}
+
+      - name: Build and push staging image
+        run: |
+          gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
 
       - name: Deploy to GCP
         run: |
-          # A previous service setting delayed the first probe by 240 seconds even
-          # though pfMCP opened port 8080 in about 28 seconds. Set the probe on
-          # every deploy so a cold instance can serve requests when it is ready.
-          gcloud run deploy pf-mcp --source . --env-vars-file .envstage.yaml --region=us-central1 --memory=1Gi --cpu=1 --min-instances=1 --no-allow-unauthenticated \
-            --port=8080 \
+          # Keep the TCP startup probe so cold instances can serve as soon as the port is ready.
+          gcloud run deploy pf-mcp --project=absolute-test-project --region=us-central1 \
+            --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" \
+            --memory=1Gi --cpu=1 --min-instances=1 --port=8080 \
+            --service-account=pf-mcp-runtime@absolute-test-project.iam.gserviceaccount.com \
             --startup-probe=tcpSocket.port=8080,initialDelaySeconds=0,timeoutSeconds=5,periodSeconds=5,failureThreshold=48
