@@ -410,7 +410,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="add_row",
                 description="Add a row to the end of a worksheet",
                 inputSchema={
@@ -555,7 +555,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["Files.ReadWrite", "offline_access"],
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="find_or_create_row",
                 description="Find a row by column value or create it if not found",
                 inputSchema={

@@ -2344,7 +2344,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("destructive"),
                 name="get_attachment",
                 description="Get a temporary download URL for a Xero attachment",
                 inputSchema={
@@ -2448,7 +2448,7 @@ def create_server(user_id, api_key=None, credential_resolver=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("destructive"),
                 name="get_invoice_pdf",
                 description="Download the rendered PDF of a Xero invoice and return a temporary download URL",
                 inputSchema={

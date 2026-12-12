@@ -55,6 +55,30 @@ async def test_every_provider_declares_all_hints(factories, provider, monkeypatc
 @pytest.mark.parametrize(
     "provider,name,read_only,destructive",
     [
+        ("stripe", "create_invoice", False, True),
+        ("stripe", "create_price", False, True),
+        ("stripe", "create_customer", False, True),
+        ("firecrawl", "scrape_url", False, True),
+        ("firecrawl", "batch_scrape", False, True),
+        ("firecrawl", "crawl_website", False, True),
+        ("firecrawl", "extract_data", False, True),
+        ("firecrawl", "search", False, True),
+        ("gmail", "get_attachment", False, True),
+        ("excel", "add_row", False, True),
+        ("posthog", "capture_event", False, True),
+        ("posthog", "capture_group_event", False, True),
+        ("apify", "build_actor", False, True),
+        ("reducto", "split_document", False, False),
+        ("reducto", "parse_document", False, False),
+        ("reducto", "extract_data", False, False),
+        ("apollo", "enrich_person", False, False),
+        ("xero", "get_attachment", False, True),
+        ("xero", "get_invoice_pdf", False, True),
+        ("salesforce", "create_record", False, True),
+        ("stripe", "create_product", False, False),
+        ("stripe", "create_payment_method", False, False),
+        ("apollo", "enrich_organization", True, False),
+        ("firecrawl", "map_website", True, False),
         ("airtable", "list_bases", True, False),
         ("airtable", "create_records", False, False),
         ("airtable", "delete_records", False, True),
@@ -65,7 +89,7 @@ async def test_every_provider_declares_all_hints(factories, provider, monkeypatc
         ("dropbox", "upload_file", False, True),
         ("onedrive", "get_file_sharing_link", False, False),
         ("excel", "add_formula", False, True),
-        ("excel", "find_or_create_row", False, False),
+        ("excel", "find_or_create_row", False, True),
         ("gmeet", "add_attendees", False, True),
         ("zoom", "add_attendees", False, True),
         ("mailchimp", "add_update_subscriber", False, True),
@@ -82,7 +106,7 @@ async def test_every_provider_declares_all_hints(factories, provider, monkeypatc
         ("xero", "upload_attachment", False, True),
         ("xero", "add_attachment", False, True),
         ("netsuite", "execute_suiteql", True, False),
-        ("gmail", "send_email", False, False),
+        ("gmail", "send_email", False, True),
         ("docusign", "send_envelope", False, True),
         ("gmaps", "address_to_coordinates", True, False),
         ("hunter_io", "email_finder", True, False),
@@ -99,7 +123,7 @@ async def test_classification(factories, provider, name, read_only, destructive)
     assert hints["idempotentHint"] is read_only
 
 
-@pytest.mark.parametrize("source_system", ["xero", "netsuite"])
+@pytest.mark.parametrize("source_system", sorted(peakflo.SOURCE_SYSTEM_INTEGRATIONS))
 async def test_peakflo_conditional_tools_preserve_annotations(
     source_system, monkeypatch
 ):

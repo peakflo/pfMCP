@@ -74,7 +74,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="build_actor",
                 description="Build an Actor from source code",
                 inputSchema={

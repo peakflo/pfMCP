@@ -136,7 +136,7 @@ def create_server(user_id, api_key=None):
                 inputSchema={"type": "object", "properties": {}},
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="create_customer",
                 description="Create a new customer",
                 inputSchema={
@@ -183,7 +183,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="create_invoice",
                 description="Create a draft invoice",
                 inputSchema={
@@ -255,7 +255,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="create_price",
                 description="Create a price for a product",
                 inputSchema={

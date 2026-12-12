@@ -228,7 +228,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # ENRICHMENT TOOLS
             # Tools for enriching data using Apollo
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="enrich_person",
                 description="Enrich data for a person using Apollo's People Enrichment API",
                 inputSchema={

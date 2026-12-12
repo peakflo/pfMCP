@@ -154,7 +154,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="create_record",
                 description="Creates a new record in Salesforce",
                 inputSchema={

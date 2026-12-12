@@ -196,7 +196,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="capture_event",
                 description="Capture a custom event with properties",
                 inputSchema={
@@ -374,7 +374,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="capture_group_event",
                 description="Capture an event associated with a group",
                 inputSchema={

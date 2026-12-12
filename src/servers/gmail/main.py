@@ -443,7 +443,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="send_email",
                 description="Send an email through Gmail with optional attachments",
                 inputSchema={
@@ -557,7 +557,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("destructive"),
                 name="get_attachment",
                 description="Get a temporary download URL for an email attachment",
                 inputSchema={

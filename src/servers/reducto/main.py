@@ -152,7 +152,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="split_document",
                 description="Split a document into sections based on provided criteria",
                 inputSchema={
@@ -358,7 +358,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="parse_document",
                 description="Parse a document to extract its content",
                 inputSchema={
@@ -550,7 +550,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="extract_data",
                 description="Extract structured data from a document based on a provided schema",
                 inputSchema={

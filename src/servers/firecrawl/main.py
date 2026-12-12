@@ -158,7 +158,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("destructive"),
                 name="scrape_url",
                 description="Scrape a single URL with Firecrawl",
                 inputSchema={
@@ -210,7 +210,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="batch_scrape",
                 description="Scrape multiple URLs in a batch with Firecrawl. ",
                 inputSchema={
@@ -364,7 +364,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="crawl_website",
                 description="Crawl a website starting from a base URL",
                 inputSchema={
@@ -514,7 +514,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("additive"),
+                annotations=tool_annotations("destructive"),
                 name="extract_data",
                 description="Extract structured data from URLs",
                 inputSchema={
@@ -589,7 +589,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("destructive"),
                 name="search",
                 description="Search the web and get full page content for search results",
                 inputSchema={
