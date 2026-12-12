@@ -19,6 +19,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
 from src.auth.factory import create_auth_client
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 SERVICE_NAME = Path(__file__).parent.name
@@ -306,6 +308,7 @@ def create_server(
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_record",
                 description="Creates a new record in NetSuite with the specified record type and data",
                 inputSchema={
@@ -325,6 +328,7 @@ def create_server(
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_record",
                 description="Updates an existing record in NetSuite with the specified record type, ID, and data",
                 inputSchema={
@@ -348,6 +352,7 @@ def create_server(
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_vendor_by_email",
                 description="Searches for a vendor in NetSuite by email address",
                 inputSchema={
@@ -362,6 +367,7 @@ def create_server(
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_vendor_by_name",
                 description="Searches for a vendor in NetSuite by vendor name",
                 inputSchema={
@@ -376,6 +382,7 @@ def create_server(
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="execute_suiteql",
                 description="Executes a SuiteQL query string against the NetSuite database",
                 inputSchema={

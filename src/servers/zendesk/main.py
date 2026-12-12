@@ -15,6 +15,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -226,6 +228,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tickets",
                 description="List recent Zendesk tickets with cursor pagination",
                 inputSchema={
@@ -237,6 +240,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_ticket",
                 description="Read a Zendesk ticket by ID",
                 inputSchema={
@@ -248,6 +252,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_tickets",
                 description="Search for tickets in Zendesk",
                 inputSchema={
@@ -280,6 +285,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_ticket",
                 description="Create a new ticket in Zendesk",
                 inputSchema={
@@ -311,6 +317,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_ticket",
                 description="Update an existing ticket in Zendesk",
                 inputSchema={
@@ -350,6 +357,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_comment",
                 description="Add a comment to an existing ticket",
                 inputSchema={

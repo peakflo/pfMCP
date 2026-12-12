@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import (
     TextContent,
@@ -114,6 +116,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # SEARCH TOOLS
             # Tools for searching Apollo's database and your account
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_contacts",
                 description="Search for contacts in your Apollo account",
                 inputSchema={
@@ -180,6 +183,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_accounts",
                 description="Search for accounts that have been added to your team's Apollo account",
                 inputSchema={
@@ -224,6 +228,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # ENRICHMENT TOOLS
             # Tools for enriching data using Apollo
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="enrich_person",
                 description="Enrich data for a person using Apollo's People Enrichment API",
                 inputSchema={
@@ -289,6 +294,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="enrich_organization",
                 description="Enrich data for a company using Apollo's Organization Enrichment API",
                 inputSchema={
@@ -313,6 +319,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # CONTACT MANAGEMENT TOOLS
             # Tools for managing contacts in your Apollo account
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_contact",
                 description="Create a new contact in Apollo",
                 inputSchema={
@@ -392,6 +399,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact",
                 description="Update an existing contact in your Apollo account",
                 inputSchema={
@@ -475,6 +483,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_contact",
                 description="Delete a contact from your Apollo account",
                 inputSchema={
@@ -495,6 +504,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_contact_stages",
                 description="Retrieve the IDs for available contact stages in your Apollo account",
                 inputSchema={"type": "object", "properties": {}},
@@ -510,6 +520,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # ACCOUNT MANAGEMENT TOOLS
             # Tools for managing accounts in your Apollo account
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_account",
                 description="Add a new account to your Apollo account",
                 inputSchema={
@@ -552,6 +563,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_account",
                 description="Update an existing account in your Apollo account",
                 inputSchema={
@@ -598,6 +610,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_account_stages",
                 description="Retrieve the IDs for available account stages in your Apollo account",
                 inputSchema={"type": "object", "properties": {}},
@@ -613,6 +626,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # DEAL MANAGEMENT TOOLS
             # Tools for managing deals in your Apollo account
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_deal",
                 description="Create a new deal for an Apollo account",
                 inputSchema={
@@ -653,6 +667,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_deal",
                 description="Update an existing deal in your Apollo account",
                 inputSchema={
@@ -711,6 +726,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_deals",
                 description="List all deals in your Apollo account",
                 inputSchema={
@@ -734,6 +750,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_deal_stages",
                 description="Retrieve information about every deal stage in your Apollo account",
                 inputSchema={"type": "object", "properties": {}},
@@ -747,6 +764,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # TASK AND USER MANAGEMENT TOOLS
             # Tools for managing tasks and users in your Apollo account
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_task",
                 description="Create tasks in Apollo for you and your team",
                 inputSchema={
@@ -801,6 +819,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_users",
                 description="Get a list of all users (teammates) in your Apollo account",
                 inputSchema={

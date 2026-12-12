@@ -24,6 +24,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from google.oauth2.credentials import Credentials
@@ -117,6 +119,7 @@ def create_server(user_id, api_key=None):
         """List available GA4 tools."""
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_properties",
                 description="List all GA4 properties accessible to the user",
                 inputSchema={
@@ -126,6 +129,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="run_report",
                 description="Run a custom GA4 report with configurable dimensions and metrics, with optional page path filter. Use this for sessions, users, engagement rate, traffic sources, etc.",
                 inputSchema={
@@ -166,6 +170,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_realtime_report",
                 description="Get real-time analytics data for a GA4 property (active users, page views, etc.)",
                 inputSchema={
@@ -190,6 +195,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_metadata",
                 description="Get available dimensions and metrics metadata for a GA4 property. Useful for discovering what metrics and dimensions can be used in reports.",
                 inputSchema={

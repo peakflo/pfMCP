@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import logging
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import TextContent, Tool, ImageContent, EmbeddedResource
 from src.utils.mcp_compat import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
@@ -101,6 +103,7 @@ def create_server(user_id, api_key=None):
 
         return [
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_email",
                 description="Send an email using SendGrid",
                 inputSchema={
@@ -139,6 +142,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_email_stats",
                 description="Get email statistics from SendGrid",
                 inputSchema={
@@ -157,6 +161,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_template",
                 description="Create a new email template",
                 inputSchema={
@@ -183,6 +188,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_templates",
                 description="List all email templates",
                 inputSchema={
@@ -201,6 +207,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_contact",
                 description="Add a contact to SendGrid",
                 inputSchema={

@@ -1,6 +1,8 @@
 """Schemas for Drive discovery, organization and content tools."""
 
-from mcp.types import Tool, ToolAnnotations
+from mcp.types import Tool
+
+from src.utils.tool_annotations import tool_annotations
 
 ID = {"type": "string", "minLength": 1}
 PAGE = {
@@ -59,11 +61,8 @@ def tool(
             "additionalProperties": False,
             **schema,
         },
-        annotations=ToolAnnotations(
-            readOnlyHint=not write,
-            destructiveHint=destructive,
-            idempotentHint=not write,
-            openWorldHint=True,
+        annotations=tool_annotations(
+            "destructive" if destructive else "additive" if write else "read_only"
         ),
     )
 

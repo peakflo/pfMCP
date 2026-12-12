@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 from urllib.parse import quote
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -185,6 +187,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_companies",
                 description="Search for companies in Attio",
                 inputSchema={
@@ -204,6 +207,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_company",
                 description="Read a specific company by ID",
                 inputSchema={
@@ -223,6 +227,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_company",
                 description="Create a new company in Attio",
                 inputSchema={
@@ -247,6 +252,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_company",
                 description="Update an existing company in Attio",
                 inputSchema={
@@ -270,6 +276,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_contacts",
                 description="Search for contacts in Attio",
                 inputSchema={
@@ -289,6 +296,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_contact",
                 description="Read a specific contact by ID",
                 inputSchema={
@@ -308,6 +316,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_contact",
                 description="Create a new contact in Attio",
                 inputSchema={
@@ -337,6 +346,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact",
                 description="Update an existing contact in Attio",
                 inputSchema={
@@ -360,6 +370,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_lists",
                 description="List all available lists in Attio",
                 inputSchema={
@@ -376,6 +387,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_list",
                 description="Read records from a specific list",
                 inputSchema={
@@ -395,6 +407,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_to_list",
                 description="Add a record to a list",
                 inputSchema={

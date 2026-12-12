@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import (
     TextContent,
@@ -492,6 +494,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         """
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_me",
                 description="Get the authenticated user's information",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -506,6 +509,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_file",
                 description="Get a Figma file by key",
                 inputSchema={
@@ -524,6 +528,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_file_comments",
                 description="Get comments for a Figma file",
                 inputSchema={
@@ -545,6 +550,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="post_comment",
                 description="Post a comment on a Figma file",
                 inputSchema={
@@ -568,6 +574,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_comment",
                 description="Delete a comment from a Figma file",
                 inputSchema={
@@ -589,6 +596,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_comment_reactions",
                 description="Get reactions for a specific comment",
                 inputSchema={
@@ -611,6 +619,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="post_comment_reaction",
                 description="Post a reaction to a comment",
                 inputSchema={
@@ -633,6 +642,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_comment_reaction",
                 description="Delete a reaction from a comment",
                 inputSchema={
@@ -655,6 +665,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team_projects",
                 description="Get all projects within a team",
                 inputSchema={
@@ -673,6 +684,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_project_files",
                 description="List the files in a given project",
                 inputSchema={
@@ -694,6 +706,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_file_versions",
                 description="Get the version history of a file",
                 inputSchema={

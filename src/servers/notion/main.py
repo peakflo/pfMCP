@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from notion_client import AsyncClient
@@ -108,11 +110,13 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_all_users",
                 description="List all users in Notion",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_pages",
                 description="Search pages by text in Notion",
                 inputSchema={
@@ -122,11 +126,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_databases",
                 description="List all databases in Notion",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="query_database",
                 description="Query a Notion database",
                 inputSchema={
@@ -136,6 +142,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_page",
                 description="Retrieve a page by ID or URL in Notion",
                 inputSchema={
@@ -150,6 +157,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_page",
                 description="Create a new page in a database in Notion",
                 inputSchema={
@@ -162,6 +170,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="append_blocks",
                 description="Append content blocks to a page or block in Notion",
                 inputSchema={
@@ -174,6 +183,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_block_children",
                 description="List content blocks of a page or block in Notion",
                 inputSchema={
@@ -183,6 +193,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="comment_on_page",
                 description="Add a comment to a page in Notion (top-level page comment)",
                 inputSchema={
@@ -201,6 +212,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="comment_on_block",
                 description="Add a comment to a specific block in Notion (inline comment on that block)",
                 inputSchema={

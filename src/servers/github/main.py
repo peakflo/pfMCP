@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from github import Github
@@ -145,6 +147,7 @@ def create_server(user_id, api_key=None):
         return [
             # Repository Management
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_repository",
                 description="Create a new repository",
                 inputSchema={
@@ -159,6 +162,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_repositories",
                 description="Search for repositories",
                 inputSchema={
@@ -168,6 +172,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_public_user_repositories",
                 description="List all public repositories for the given user username",
                 inputSchema={
@@ -177,6 +182,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_organization_repositories",
                 description="List all repositories for the given organization name",
                 inputSchema={
@@ -187,6 +193,7 @@ def create_server(user_id, api_key=None):
             ),
             # Repository Contents & Commits
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_contents",
                 description=(
                     "Get file content or list directory at path. Use path '' for repo root. "
@@ -204,6 +211,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_repository_languages",
                 description="List all languages used in a repository",
                 inputSchema={
@@ -213,6 +221,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_file_to_repository",
                 description="Add a file to a repository",
                 inputSchema={
@@ -236,6 +245,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_commits",
                 description="List all commits for a repository by branch",
                 inputSchema={
@@ -249,6 +259,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_commit",
                 description="The api provides commit content with `read` access",
                 inputSchema={
@@ -263,6 +274,7 @@ def create_server(user_id, api_key=None):
             ),
             # Star & Engagement
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="star_repository",
                 description="Star a repository for the authenticated user",
                 inputSchema={
@@ -272,6 +284,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_stargazers",
                 description="List all stargazers for a repository",
                 inputSchema={
@@ -284,6 +297,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_stargazers_count",
                 description="Get the number of stargazers for a repository",
                 inputSchema={
@@ -296,12 +310,14 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_starred_repos_by_user",
                 description="List all repositories starred by the user",
                 inputSchema={"type": "object", "properties": {}},
             ),
             # Issues & Pull Requests
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_issues",
                 description="List all issues for a repository",
                 inputSchema={
@@ -314,6 +330,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_issue",
                 description="Get a specific issue for a repository",
                 inputSchema={
@@ -327,6 +344,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_issue",
                 description="Create a new issue for a repository",
                 inputSchema={
@@ -341,6 +359,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_issue",
                 description="Update a specific issue for a repository",
                 inputSchema={
@@ -356,6 +375,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_comment_to_issue",
                 description="Add a comment to a specific issue for a repository",
                 inputSchema={
@@ -370,6 +390,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_branches",
                 description="List all branches for a repository",
                 inputSchema={
@@ -382,6 +403,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_branch",
                 description="Create a new branch from existing branch for a repository",
                 inputSchema={
@@ -396,6 +418,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_pull_requests",
                 description="List all pull requests for a repository",
                 inputSchema={
@@ -408,6 +431,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_pull_request",
                 description="Get a specific pull request for a repository",
                 inputSchema={
@@ -421,6 +445,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_pull_request",
                 description="Create a new pull request for a repository",
                 inputSchema={
@@ -437,6 +462,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_pull_request_changes",
                 description=(
                     "Get code changes for a specific pull request, including per-file "
@@ -462,6 +488,7 @@ def create_server(user_id, api_key=None):
             ),
             # Agent code-reading tools
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_tree",
                 description=(
                     "Get the Git tree for a ref (branch, tag, or commit SHA). Returns all paths "
@@ -486,6 +513,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_code",
                 description=(
                     "Search code. Use query qualifiers e.g. repo:owner/repo path:src language:py. "
@@ -503,6 +531,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_repository",
                 description="Get repository metadata (default_branch, description, etc.) for context.",
                 inputSchema={

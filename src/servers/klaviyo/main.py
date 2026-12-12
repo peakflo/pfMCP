@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from src.utils.klaviyo.util import (
     get_credentials,
@@ -345,6 +347,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         """Return the list of available Klaviyo tools."""
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_profile",
                 description="Creates a new profile with the specified attributes in Klaviyo.",
                 inputSchema={
@@ -422,6 +425,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_profiles",
                 description="Retrieves all profiles from the Klaviyo account.",
                 inputSchema={
@@ -440,6 +444,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_profile",
                 description="Retrieves a specific profile by its ID from the Klaviyo account.",
                 inputSchema={
@@ -459,6 +464,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_profile",
                 description="Updates an existing profile with the given profile ID.",
                 inputSchema={
@@ -541,6 +547,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_campaigns",
                 description="Returns campaigns based on the selected channel filter.",
                 inputSchema={
@@ -565,6 +572,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_campaign",
                 description="Updates an existing campaign with the given campaign ID.",
                 inputSchema={
@@ -627,6 +635,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign",
                 description="Retrieves a specific campaign by its ID from the Klaviyo account.",
                 inputSchema={
@@ -651,6 +660,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="send_campaign",
                 description="Triggers a campaign to send asynchronously.",
                 inputSchema={
@@ -665,6 +675,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_campaign",
                 description="Deletes a campaign with the given campaign ID.",
                 inputSchema={
@@ -679,6 +690,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_metrics",
                 description="Gets all metrics in a Klaviyo account with filtering options.",
                 inputSchema={
@@ -701,6 +713,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_metric",
                 description="Gets a specific metric by its ID.",
                 inputSchema={
@@ -720,6 +733,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_list",
                 description="Creates a new list in Klaviyo.",
                 inputSchema={
@@ -734,6 +748,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_profiles_to_list",
                 description="Adds profiles to a list with the given list ID.",
                 inputSchema={
@@ -753,6 +768,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="remove_profiles_from_list",
                 description="Removes profiles from a list with the given list ID.",
                 inputSchema={
@@ -772,6 +788,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_list_profiles",
                 description="Gets all profiles within a list with the given list ID.",
                 inputSchema={
@@ -795,6 +812,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_list",
                 description="Gets a specific list by its ID.",
                 inputSchema={
@@ -814,6 +832,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_lists",
                 description="Retrieves all lists from the Klaviyo account.",
                 inputSchema={

@@ -13,6 +13,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -258,6 +260,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_messages",
                 description="Read messages from a Slack channel",
                 inputSchema={
@@ -287,6 +290,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:history", "groups:history", "im:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_message",
                 description="Send a message to a Slack channel or user",
                 inputSchema={
@@ -318,6 +322,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write", "chat:write.customize"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_canvas",
                 description="Create a Slack canvas message with rich content",
                 inputSchema={
@@ -354,6 +359,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write", "chat:write.customize"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_user_to_channel",
                 description="Add a user to a Slack channel",
                 inputSchema={
@@ -381,6 +387,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="react_to_message",
                 description="Add a reaction to a message",
                 inputSchema={
@@ -410,6 +417,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["reactions:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_message",
                 description="Delete a Slack message",
                 inputSchema={
@@ -437,6 +445,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_message_thread",
                 description="Retrieve a message and its replies",
                 inputSchema={
@@ -468,6 +477,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:history", "groups:history", "im:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="pin_message",
                 description="Pin a message in a channel",
                 inputSchema={
@@ -493,6 +503,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["pins:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="unpin_message",
                 description="Unpin a message from a channel",
                 inputSchema={
@@ -518,6 +529,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["pins:write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_presence",
                 description="Check a user's online status",
                 inputSchema={
@@ -541,6 +553,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["users:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="invite_to_channel",
                 description="Invite users to a channel",
                 inputSchema={
@@ -568,6 +581,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="remove_from_channel",
                 description="Remove a user from a channel",
                 inputSchema={
@@ -593,6 +607,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_pinned_items",
                 description="List pinned items in a channel",
                 inputSchema={
@@ -616,6 +631,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["pins:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_channel",
                 description="Create a new public or private Slack channel",
                 inputSchema={
@@ -647,6 +663,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_channel_topic",
                 description="Update a channel's topic",
                 inputSchema={
@@ -674,6 +691,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_channel_purpose",
                 description="Update a channel's purpose",
                 inputSchema={
@@ -701,6 +719,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="archive_channel",
                 description="Archive a Slack channel",
                 inputSchema={
@@ -722,6 +741,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:manage", "groups:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="unarchive_channel",
                 description="Unarchive a Slack channel",
                 inputSchema={

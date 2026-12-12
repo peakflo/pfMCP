@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Optional, List
 
 import mcp.types as types
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from browserbase import Browserbase
@@ -55,6 +57,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
     async def handle_list_tools() -> list[types.Tool]:
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="load_webpage_tool",
                 description="Load a webpage URL in a headless browser using Browserbase",
                 inputSchema={

@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from src.utils.salesforce.util import authenticate_and_save_credentials, get_credentials
 
@@ -83,6 +85,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="soql_query",
                 description="Executes a SOQL query to retrieve Salesforce records with support for relationships and complex filters",
                 inputSchema={
@@ -97,6 +100,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="sosl_search",
                 description="Performs a text-based search across multiple Salesforce objects using SOSL",
                 inputSchema={
@@ -111,6 +115,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="describe_object",
                 description="Retrieves detailed metadata about a Salesforce object including fields, relationships, and permissions",
                 inputSchema={
@@ -125,6 +130,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_record",
                 description="Retrieves a specific Salesforce record by ID with all accessible fields",
                 inputSchema={
@@ -148,6 +154,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_record",
                 description="Creates a new record in Salesforce",
                 inputSchema={
@@ -167,6 +174,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_record",
                 description="Updates an existing Salesforce record",
                 inputSchema={
@@ -190,6 +198,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_record",
                 description="Deletes a Salesforce record",
                 inputSchema={
@@ -208,6 +217,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_org_limits",
                 description="Retrieves current organization limits and usage",
                 inputSchema={

@@ -1,4 +1,4 @@
-from peakflo.schemas.common import custom_field_schema
+from .common import custom_field_schema
 
 # --- nested financial schemas (mirror api/functions/src/schemas/item.ts) ---
 

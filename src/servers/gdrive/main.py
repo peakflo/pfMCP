@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import logging
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -406,6 +408,7 @@ def create_server(user_id, api_key=None):
         }
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search",
                 description="Search Drive files and folders by text. Returns IDs, URIs and pagination.",
                 inputSchema={
@@ -424,6 +427,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_files",
                 description="Browse direct children of a Drive folder, including shared drives. Use returned folder IDs to descend into subfolders.",
                 inputSchema={
@@ -441,6 +445,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_file",
                 description="Get Drive file contents by ID. Exports Docs as Markdown, Sheets as CSV and Slides as text. Binary files return an embedded base64 resource; no PDF/Office text extraction or OCR. Maximum 10 MiB.",
                 inputSchema={
