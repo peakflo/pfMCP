@@ -1,15 +1,8 @@
 # Firestore MCP Server
 
-This MCP server provides comprehensive integration with Google Cloud Firestore, allowing you to query collections, retrieve documents, create new records, update existing data, and manage Firestore databases through the Model Context Protocol.
-
-## Features
-
-- **Query Collections**: Query Firestore collections with complex filters, ordering, and limits
-- **Get Documents**: Retrieve individual documents by their path
-- **Create Documents**: Add new documents to collections with support for complex field types
-- **Update Documents**: Modify existing documents with partial updates
-- **List Collections**: Discover available collections in your Firestore database
-- **Complex Field Types**: Support for timestamps and document references
+The server permits reads by default. It lists `query_collection`, `get_document`
+and `list_collections`. Both write tools require a server policy. Direct calls
+and calls from clients with a cached tool list use the same policy.
 
 ## Authentication
 
@@ -21,6 +14,44 @@ This server supports multiple authentication methods for Google Cloud Firestore:
 4. **Environment Variables**: Set `GOOGLE_APPLICATION_CREDENTIALS` to point to your service account key
 
 The server automatically extracts project ID from authentication metadata when using Nango OAuth2.
+
+## Write policy
+
+Leave `FIRESTORE_WRITE_POLICY` unset for read-only access. Give the read
+connection a read-only Google identity. Use a separate connection for writes.
+Check its effective IAM permissions before you enable it.
+
+To enable writes on a restricted server, set `FIRESTORE_WRITE_POLICY` to a
+JSON object. This example contains a placeholder for the key digest.
+
+```json
+{
+  "connection_id": "dedicated-writer",
+  "api_key_sha256": "<64 lowercase hexadecimal characters>",
+  "project_id": "demo-test",
+  "documents": {
+    "users/user123": {
+      "allow_create": true,
+      "update_fields": ["profile.city"]
+    }
+  }
+}
+```
+
+- Set the connection ID to the server session's user ID. Use the SHA-256
+  digest of the session API key in UTF-8. Protect the original key as a secret.
+  Keep the policy and the key out of tool arguments.
+- Use a dedicated, high-entropy key. Sessions without a matching key cannot
+  write. An absent or invalid policy disables writes.
+- Set `projectId` or `project_id` in the connection metadata. It must match
+  the policy. Writes cannot use a fallback project. Only the default database
+  is supported. The server rejects the `use_emulator` argument.
+- Specify each document path in full. There are no wildcards. Grant creation
+  and field updates independently. Both permissions default to off.
+  Creation permits all initial fields at that path. Update permissions apply
+  only to the listed fields on an existing document.
+- To revoke all writes, remove the policy and restart the server. Check
+  `tools/list` and verify that a direct write call fails.
 
 ## Tools
 
@@ -37,7 +68,7 @@ Query a Firestore collection with filters, ordering, and limits.
 - `order` (optional): Ordering specification with `orderBy` field and `orderByDirection`
 - `limit` (optional): Maximum number of documents to return (default: 10)
 - `select_fields` (optional): Comma-separated document field paths to return (e.g. `code,name,accountName,sourceData.code`). When set, only these fields are fetched from Firestore; each document still includes `_id` with the document id. Omit to return full documents.
-- `database` (optional): Database ID (defaults to "(default)")
+- `database` (optional): Only `(default)` is supported
 
 **Example:**
 ```json
@@ -76,11 +107,13 @@ Query a Firestore collection with filters, ordering, and limits.
 
 ### get_document
 
-Retrieve a single document by its path.
+Retrieve a single document by its path. Set `include_version` to `true` to
+receive `document` and `update_time` separately. Omit it to keep the original
+response format.
 
 **Parameters:**
 - `document_path` (required): Full path to the document (e.g., "users/user123")
-- `database` (optional): Database ID (defaults to "(default)")
+- `database` (optional): Only `(default)` is supported
 
 **Example:**
 ```json
@@ -91,68 +124,51 @@ Retrieve a single document by its path.
 
 ### create_document
 
-Create a new document in a Firestore collection with support for complex field types.
+Supply the approved collection path, a stable document ID and a nonempty
+object. Firestore checks that the document does not exist during the write.
 
-**Parameters:**
-- `collection_path` (required): Path to the collection (e.g., "users", "orders")
-- `document_data` (required): Document data with field names and values (cannot be empty)
-- `document_id` (optional): Custom document ID (auto-generated if not provided)
-- `database` (optional): Database ID (defaults to "(default)")
-
-**Example:**
 ```json
 {
   "collection_path": "users",
-  "document_data": {
-    "name": "John Doe",
-    "email": "john@example.com",
-    "age": 30,
-    "created_at": {
-      "_type": "timestamp",
-      "_value": "2023-10-23T19:30:16Z"
-    },
-    "profile": {
-      "bio": "Software developer",
-      "location": "San Francisco"
-    }
-  }
+  "document_id": "user123",
+  "document_data": {"profile": {"city": "Oslo", "language": "en"}}
 }
 ```
+
+If the ID exists, the tool returns `ALREADY_EXISTS`. Stop and check the
+existing document. Do not use a new ID or switch to an update automatically.
 
 ### update_document
 
-Update an existing document in Firestore with partial updates.
+1. Call `get_document` with `include_version: true`.
+2. Check the current value. Copy the exact `update_time` into `expected_update_time`.
+3. Supply one existing scalar field of the same type. Use a dotted path for
+   a nested field. This example preserves `profile.language`.
 
-**Parameters:**
-- `document_path` (required): Full path to the document (e.g., "users/user123")
-- `document_data` (required): Document data to update (cannot be empty)
-- `database` (optional): Database ID (defaults to "(default)")
-
-**Example:**
 ```json
 {
   "document_path": "users/user123",
-  "document_data": {
-    "email": "newemail@example.com",
-    "age": 31,
-    "updated_at": {
-      "_type": "timestamp",
-      "_value": "2023-10-23T19:30:16Z"
-    },
-    "profile": {
-      "bio": "Updated bio",
-      "location": "New York"
-    }
-  }
+  "expected_update_time": "2026-01-01T00:00:00.123456+00:00",
+  "document_data": {"profile.city": "Rome"}
 }
 ```
+
+The tool rejects maps, arrays, nulls, missing fields, multiple fields and
+type changes. Field segments must start with a letter or underscore and
+contain only ASCII letters, digits and underscores. The tool has no merge
+switch. It cannot create a missing document.
+
+Write errors set `isError` to `true`. A missing document returns `NOT_FOUND`.
+A changed version returns `FAILED_PRECONDITION`. Review the current document
+before another attempt. If a write returns `WRITE_FAILED`, check the stored
+data before you retry.
 
 ### list_collections
 
 List all collections in the database.
 
 **Parameters:**
-- `database` (optional): Database ID (defaults to "(default)")
+- `database` (optional): Only `(default)` is supported
 
 ## Filter Operators
 
@@ -184,7 +200,7 @@ When specifying `compare_value` in filters, use the appropriate type property:
 
 ### Complex Field Types in Documents
 
-When creating or updating documents, use special syntax for complex field types:
+Only `create_document` accepts these complex values.
 
 #### Timestamps
 ```json
@@ -228,6 +244,12 @@ The server includes comprehensive error handling and will return detailed error 
 - Query syntax errors
 - Network connectivity issues
 - Permission errors
+
+## Tests
+
+Run `python -m pytest tests/servers/firestore`. The emulator test runs only
+when `FIRESTORE_EMULATOR_HOST` is `127.0.0.1:<port>`. It uses anonymous
+credentials, project `demo-test` and a unique collection path.
 
 ## Development
 
@@ -294,50 +316,6 @@ python main.py auth
 }
 ```
 
-### Create a new user with complex fields
-```json
-{
-  "collection_path": "users",
-  "document_data": {
-    "name": "Jane Smith",
-    "email": "jane@example.com",
-    "age": 28,
-    "created_at": {
-      "_type": "timestamp",
-      "_value": "2023-10-23T19:30:16Z"
-    },
-    "profile": {
-      "bio": "Software engineer",
-      "location": "Seattle",
-      "skills": ["Python", "JavaScript", "Go"]
-    },
-    "settings": {
-      "theme": "dark",
-      "notifications": true
-    }
-  }
-}
-```
-
-### Update user information
-```json
-{
-  "document_path": "users/user123",
-  "document_data": {
-    "email": "newemail@example.com",
-    "age": 29,
-    "updated_at": {
-      "_type": "timestamp",
-      "_value": "2023-10-23T20:15:30Z"
-    },
-    "profile": {
-      "bio": "Senior software engineer",
-      "location": "San Francisco"
-    }
-  }
-}
-```
-
 ### Get a specific document
 ```json
 {
@@ -351,17 +329,6 @@ python main.py auth
 ```
 
 ## Best Practices
-
-### Document Data Requirements
-- **Never send empty document_data**: Always include actual field names and values
-- **Use meaningful field names**: Choose descriptive names like `created_at`, `user_id`, `status`
-- **Include timestamps**: Add `created_at` and `updated_at` fields for tracking
-- **Validate data**: Ensure required fields are present before creating/updating
-
-### Complex Field Types
-- **Use timestamp syntax**: `{_type: "timestamp", _value: "ISO_string"}` for dates
-- **Use reference syntax**: `{_type: "reference", _value: "path/to/doc"}` for references
-- **Nest objects naturally**: Use regular JSON objects for nested data structures
 
 ### Query Optimization
 - **Use appropriate limits**: Set reasonable limits (10-100) for performance
