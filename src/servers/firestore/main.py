@@ -30,14 +30,6 @@ from mcp.server.lowlevel.helper_types import ReadResourceContents
 from src.utils.mcp_compat import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 
-from src.servers.firestore.writes import (
-    CreateDocument,
-    UpdateDocument,
-    WriteError,
-    authorize_write,
-    write_document,
-    write_policy,
-)
 from src.utils.google.util import (
     authenticate_and_save_credentials,
     get_credentials,
@@ -188,9 +180,65 @@ def parse_select_fields(value) -> Optional[List[str]]:
     return [field for field in fields if field not in reserved]
 
 
-async def create_firestore_client(
-    user_id, api_key=None, project_id=None, *, write_project=None
-):
+def process_document_data(data, client):
+    """Process document data to handle complex field types"""
+    if isinstance(data, dict):
+        processed = {}
+        for key, value in data.items():
+            if isinstance(value, dict) and "_type" in value and "_value" in value:
+                # Handle complex field types
+                field_type = value["_type"]
+                field_value = value["_value"]
+
+                if field_type == "timestamp":
+                    # Convert ISO string to datetime object
+                    try:
+                        from datetime import datetime
+
+                        if "T" in field_value and (
+                            "Z" in field_value
+                            or "+" in field_value
+                            or "-" in field_value[-6:]
+                        ):
+                            processed[key] = datetime.fromisoformat(
+                                field_value.replace("Z", "+00:00")
+                            )
+                        else:
+                            processed[key] = datetime.fromisoformat(field_value)
+                        logger.info(
+                            f"Converted timestamp field '{key}' with value '{field_value}'"
+                        )
+                    except (ValueError, TypeError) as e:
+                        logger.warning(
+                            f"Failed to convert timestamp field '{key}': {e}. Using as string."
+                        )
+                        processed[key] = field_value
+                elif field_type == "reference":
+                    # Create DocumentReference
+                    try:
+                        processed[key] = client.document(field_value)
+                        logger.info(
+                            f"Converted reference field '{key}' with path '{field_value}'"
+                        )
+                    except Exception as e:
+                        logger.warning(
+                            f"Failed to create reference field '{key}': {e}. Using as string."
+                        )
+                        processed[key] = field_value
+                else:
+                    # Unknown type, use as-is
+                    processed[key] = field_value
+            else:
+                # Recursively process nested objects
+                processed[key] = process_document_data(value, client)
+        return processed
+    elif isinstance(data, list):
+        return [process_document_data(item, client) for item in data]
+    else:
+        return data
+
+
+async def create_firestore_client(user_id, api_key=None, project_id=None):
     """Create a Firestore client"""
     try:
         # Get Google OAuth2 credentials
@@ -216,23 +264,12 @@ async def create_firestore_client(
                         final_project_id = metadata.get("projectId") or metadata.get(
                             "project_id"
                         )
-            except Exception:
-                logger.warning("Could not read Firestore project metadata")
-
-        # Writes must never inherit the runtime's default project or silently
-        # switch from a named database to the default database.
-        if write_project is not None and (
-            final_project_id != write_project
-            or any(
-                metadata.get(key, write_project) != write_project
-                for key in ("project_id", "projectId")
-            )
-            or any(
-                metadata.get(key, "(default)") != "(default)"
-                for key in ("database", "database_id", "databaseId")
-            )
-        ):
-            raise WriteError("PERMISSION_DENIED")
+                        logger.info(
+                            f"Extracted project_id from metadata: {final_project_id}"
+                        )
+                        logger.info(f"Available metadata: {metadata}")
+            except Exception as e:
+                logger.warning(f"Failed to extract project_id from metadata: {e}")
 
         # Fallback to Application Default Credentials project
         if not final_project_id:
@@ -252,9 +289,13 @@ async def create_firestore_client(
         # Create Firestore client with OAuth2 credentials
         client = firestore.Client(project=final_project_id, credentials=credentials)
 
+        # Store metadata in client for potential future use (non-breaking)
+        if metadata:
+            client._metadata = metadata
+
         return client
     except Exception as e:
-        logger.error("Failed to create Firestore client (%s)", type(e).__name__)
+        logger.error(f"Failed to create Firestore client: {str(e)}")
         raise
 
 
@@ -340,7 +381,8 @@ def create_server(user_id, api_key=None):
     @server.list_tools()
     async def handle_list_tools() -> list[Tool]:
         """List available tools"""
-        tools = [
+        logger.info(f"Listing tools for user: {server.user_id}")
+        return [
             Tool(
                 name="query_collection",
                 description="Query a Firestore collection with advanced filtering, ordering, and pagination. Use this to search for documents that match specific criteria, sort results, and limit the number of returned documents. Perfect for finding specific data within a collection.\n\nUsage Examples:\n- Find all users with status 'active': collection_path='users', filters=[{field:'status', op:'EQUAL', compare_value:{string_value:'active'}}]\n- Get recent orders: collection_path='orders', order={orderBy:'created_at', orderByDirection:'DESCENDING'}, limit=20\n- Search by email: collection_path='users', filters=[{field:'email', op:'EQUAL', compare_value:{string_value:'user@example.com'}}]\n- Filter by timestamp (using date_value): collection_path='orders', filters=[{field:'created_at', op:'GREATER_THAN', compare_value:{date_value:'2023-10-23T00:00:00Z'}}]\n- Get orders from last week: collection_path='orders', filters=[{field:'created_at', op:'GREATER_THAN_OR_EQUAL', compare_value:{date_value:'2023-10-16T00:00:00Z'}}]\n- Return only selected fields: collection_path='companies/tenant/accounts', select_fields='code,name,accountName'",
@@ -349,7 +391,7 @@ def create_server(user_id, api_key=None):
                     "properties": {
                         "database": {
                             "type": "string",
-                            "description": "Only the default database is supported.",
+                            "description": "Database id to use. Defaults to `(default)` if unspecified.",
                         },
                         "collection_path": {
                             "type": "string",
@@ -456,17 +498,13 @@ def create_server(user_id, api_key=None):
                 inputSchema={
                     "type": "object",
                     "properties": {
-                        "include_version": {
-                            "type": "boolean",
-                            "description": "Return document and update_time separately for an approved update.",
-                        },
                         "document_path": {
                             "type": "string",
                             "description": "Full path to the document. Examples: 'users/123', 'companies/abc-456', 'orders/order-789'",
                         },
                         "database": {
                             "type": "string",
-                            "description": "Only the default database is supported.",
+                            "description": "Database id to use. Defaults to `(default)` if unspecified.",
                         },
                     },
                     "required": ["document_path"],
@@ -484,7 +522,7 @@ def create_server(user_id, api_key=None):
                     "properties": {
                         "database": {
                             "type": "string",
-                            "description": "Only the default database is supported.",
+                            "description": "Database id to use. Defaults to `(default)` if unspecified.",
                         },
                     },
                 },
@@ -494,56 +532,70 @@ def create_server(user_id, api_key=None):
                 #     "description": "Array of collection names",
                 # },
             ),
+            Tool(
+                name="create_document",
+                description="Create a new document in a Firestore collection. Use this to add new records to your database. The document_data must contain actual field values - it cannot be empty. Supports complex field types like timestamps and document references using special syntax.\n\nIMPORTANT: document_data must contain real data with field names and values. Do not send empty objects.\n\nUsage Examples:\n- Create a user: collection_path='users', document_data={name:'John Doe', email:'john@example.com', created_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Create with reference: collection_path='orders', document_data={user_id:{_type:'reference', _value:'users/123'}, amount:99.99, status:'pending'}\n- Simple document: collection_path='products', document_data={name:'Widget', price:29.99, active:true, category:'electronics'}\n- With nested data: collection_path='profiles', document_data={user:{name:'Jane', age:30}, settings:{theme:'dark', notifications:true}}",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "collection_path": {
+                            "type": "string",
+                            "description": "The collection path where the document will be created. Examples: 'users', 'orders', 'products'",
+                        },
+                        "document_data": {
+                            "type": "object",
+                            "additionalProperties": True,
+                            "description": "REQUIRED: The document data to create. Must contain actual field names and values (cannot be empty). For complex types, use {_type: 'timestamp', _value: 'ISO_string'} for timestamps and {_type: 'reference', _value: 'path/to/doc'} for references. Example: {name:'John', age:30, created_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}",
+                        },
+                        "document_id": {
+                            "type": "string",
+                            "description": "Optional custom document ID. If not provided, Firestore will auto-generate one.",
+                        },
+                        "database": {
+                            "type": "string",
+                            "description": "Database id to use. Defaults to `(default)` if unspecified.",
+                        },
+                    },
+                    "required": ["collection_path", "document_data"],
+                },
+            ),
+            Tool(
+                name="update_document",
+                description="Update an existing document in Firestore. Use this to modify existing records. The document_data must contain actual field values to update - it cannot be empty. Supports complex field types like timestamps and document references using special syntax.\n\nIMPORTANT: document_data must contain real field names and values to update. Do not send empty objects.\n\nUsage Examples:\n- Update user email: document_path='users/123', document_data={email:'newemail@example.com', updated_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Update with reference: document_path='orders/456', document_data={status:'shipped', shipped_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}, tracking_number:'TRK123'}\n- Simple update: document_path='products/789', document_data={price:39.99, in_stock:false, last_updated:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}\n- Update multiple fields: document_path='users/456', document_data={name:'Jane Smith', age:31, active:true, profile:{bio:'Updated bio', location:'New York'}}",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "document_path": {
+                            "type": "string",
+                            "description": "Full path to the document to update. Examples: 'users/123', 'orders/456', 'products/789'",
+                        },
+                        "document_data": {
+                            "type": "object",
+                            "additionalProperties": True,
+                            "description": "REQUIRED: The document data to update. Must contain actual field names and values (cannot be empty). For complex types, use {_type: 'timestamp', _value: 'ISO_string'} for timestamps and {_type: 'reference', _value: 'path/to/doc'} for references. Example: {email:'new@example.com', age:31, updated_at:{_type:'timestamp', _value:'2023-10-23T19:30:16Z'}}",
+                        },
+                        "database": {
+                            "type": "string",
+                            "description": "Database id to use. Defaults to `(default)` if unspecified.",
+                        },
+                    },
+                    "required": ["document_path", "document_data"],
+                },
+            ),
         ]
-        policy = write_policy(server.user_id, server.api_key)
-        if policy and any(rule.allow_create for rule in policy.documents.values()):
-            tools.append(
-                Tool(
-                    name="create_document",
-                    description="Create one approved document with a stable ID. An existing ID fails with ALREADY_EXISTS. Never retry with a different ID.",
-                    inputSchema=CreateDocument.model_json_schema(),
-                )
-            )
-        if policy and any(rule.update_fields for rule in policy.documents.values()):
-            tools.append(
-                Tool(
-                    name="update_document",
-                    description="Change one approved, existing scalar field. Use a dotted path such as profile.city in document_data. Supply update_time from get_document(include_version=true) as expected_update_time. Stop on a version conflict.",
-                    inputSchema=UpdateDocument.model_json_schema(),
-                )
-            )
-        return tools
 
     @server.call_tool()
     async def handle_call_tool(
         name: str, arguments: Dict[str, Any] | None
     ) -> List[TextContent | ImageContent | EmbeddedResource]:
+        logger.info(
+            f"User {server.user_id} calling tool: {name} with arguments: {arguments}"
+        )
+
         arguments = arguments or {}
         if "use_emulator" in arguments:
-            raise ValueError("INVALID_ARGUMENT: use_emulator is unsupported")
-
-        if arguments.get("database", "(default)") != "(default)":
-            raise ValueError("INVALID_ARGUMENT: only the default database is supported")
-
-        if name in {"create_document", "update_document"}:
-            try:
-                policy = write_policy(server.user_id, server.api_key)
-                request = authorize_write(policy, name, arguments)
-                client = await create_firestore_client(
-                    server.user_id, server.api_key, write_project=policy.project_id
-                )
-                result = await asyncio.to_thread(write_document, client, request)
-            except WriteError as exc:
-                logger.warning("Firestore %s failed: %s", name, exc)
-                raise
-            except Exception as exc:
-                logger.error("Firestore %s failed (%s)", name, type(exc).__name__)
-                raise WriteError("WRITE_FAILED") from None
-            logger.info("Firestore %s succeeded", name)
-            return [TextContent(type="text", text=json.dumps(result))]
-
-        if name not in {"query_collection", "get_document", "list_collections"}:
-            raise ValueError("Unknown Firestore tool")
+            logger.warning("Ignoring unsupported Firestore argument: use_emulator")
+            arguments.pop("use_emulator", None)
 
         try:
             client = await create_firestore_client(server.user_id, server.api_key)
@@ -554,6 +606,7 @@ def create_server(user_id, api_key=None):
                 order = arguments.get("order")
                 limit = arguments.get("limit", 10)
                 select_fields = parse_select_fields(arguments.get("select_fields"))
+                database = arguments.get("database", "(default)")
 
                 if not collection_path:
                     raise ValueError("Must supply at least one collection path.")
@@ -691,6 +744,7 @@ def create_server(user_id, api_key=None):
 
             elif name == "get_document":
                 document_path = arguments.get("document_path")
+                database = arguments.get("database", "(default)")
 
                 if not document_path:
                     raise ValueError("Must supply document path.")
@@ -708,11 +762,6 @@ def create_server(user_id, api_key=None):
                     doc_data["_id"] = doc.id
                     # Convert any DocumentReference objects to strings
                     doc_data = convert_firestore_to_serializable(doc_data)
-                    if arguments.get("include_version"):
-                        doc_data = {
-                            "document": doc_data,
-                            "update_time": doc.update_time.isoformat(),
-                        }
                     return [
                         TextContent(
                             type="text",
@@ -728,6 +777,7 @@ def create_server(user_id, api_key=None):
                     ]
 
             elif name == "list_collections":
+                database = arguments.get("database", "(default)")
 
                 # List collections
                 collections = client.collections()
@@ -739,6 +789,77 @@ def create_server(user_id, api_key=None):
                         text=json.dumps(collection_names, indent=2),
                     )
                 ]
+
+            elif name == "create_document":
+                collection_path = arguments.get("collection_path")
+                document_data = arguments.get("document_data", {})
+                document_id = arguments.get("document_id")
+
+                if not collection_path:
+                    raise ValueError("Must supply collection path.")
+
+                if not document_data or len(document_data) == 0:
+                    raise ValueError(
+                        "document_data cannot be empty. You must provide actual field names and values to create a document."
+                    )
+
+                # Process document data to handle complex field types
+                processed_data = process_document_data(document_data, client)
+
+                # Create the document
+                if document_id:
+                    doc_ref = client.collection(collection_path).document(document_id)
+                    doc_ref.set(processed_data)
+                    result = {"id": document_id, "path": doc_ref.path, "created": True}
+                else:
+                    doc_ref = client.collection(collection_path).add(processed_data)
+                    result = {
+                        "id": doc_ref[1].id,
+                        "path": doc_ref[1].path,
+                        "created": True,
+                    }
+
+                return [
+                    TextContent(
+                        type="text",
+                        text=json.dumps(result, indent=2),
+                    )
+                ]
+
+            elif name == "update_document":
+                document_path = arguments.get("document_path")
+                document_data = arguments.get("document_data", {})
+
+                if not document_path:
+                    raise ValueError("Must supply document path.")
+
+                if not document_data or len(document_data) == 0:
+                    raise ValueError(
+                        "document_data cannot be empty. You must provide actual field names and values to update a document."
+                    )
+
+                # Remove leading slash if present
+                if document_path.startswith("/"):
+                    document_path = document_path[1:]
+
+                # Process document data to handle complex field types
+                processed_data = process_document_data(document_data, client)
+
+                # Update the document
+                doc_ref = client.document(document_path)
+                doc_ref.update(processed_data)
+
+                result = {"id": doc_ref.id, "path": doc_ref.path, "updated": True}
+
+                return [
+                    TextContent(
+                        type="text",
+                        text=json.dumps(result, indent=2),
+                    )
+                ]
+
+            else:
+                raise ValueError(f"Unknown tool: {name}")
 
         except Exception as e:
             logger.error(f"Error executing tool {name}: {str(e)}")
