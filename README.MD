@@ -186,6 +186,7 @@ The following table provides an overview of the current servers implemented in p
 | Zendesk Tickets | ✅ Nango OAuth | [Zendesk Tickets Docs](/src/servers/zendesk/README.md) |
 | Salesforce | ✅ Seamless with Nango auth, ✅ Seamless with Gumloop auth | [Salesforce Docs](/src/servers/salesforce/README.md) |
 | NetSuite | ✅ Seamless with Nango auth | [NetSuite Docs](/src/servers/netsuite/README.md) |
+| SAP Business One | ✅ Seamless with Nango auth | [SAP Business One Docs](/src/servers/sap-business-one/README.md) |
 | **Search Tools** |  |  |
 | Perplexity | ✅ Seamless with Gumloop auth | [Perplexity Docs](/src/servers/perplexity/README.md) |
 | Ahrefs | ✅ Seamless with Gumloop auth | [Ahrefs Docs](/src/servers/ahrefs/README.md) |
