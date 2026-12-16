@@ -6,21 +6,21 @@ resources:
   - name: "collection"
     description: "Firestore collections containing documents"
     required_scopes:
-      - "https://www.googleapis.com/auth/cloud-platform"
+      - "https://www.googleapis.com/auth/datastore"
   - name: "document"
     description: "Firestore documents with fields and data"
     required_scopes:
-      - "https://www.googleapis.com/auth/cloud-platform"
+      - "https://www.googleapis.com/auth/datastore"
 tools:
   - name: "query_collection"
     description: "Query Firestore collection with filters and ordering"
     required_scopes:
-      - "https://www.googleapis.com/auth/cloud-platform"
+      - "https://www.googleapis.com/auth/datastore"
   - name: "get_document"
     description: "Get a single document by its path"
     required_scopes:
-      - "https://www.googleapis.com/auth/cloud-platform"
+      - "https://www.googleapis.com/auth/datastore"
   - name: "list_collections"
     description: "List all collections in the database"
     required_scopes:
-      - "https://www.googleapis.com/auth/cloud-platform"
+      - "https://www.googleapis.com/auth/datastore"

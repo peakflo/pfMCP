@@ -36,10 +36,7 @@ from src.utils.google.util import (
 )
 
 SERVICE_NAME = Path(__file__).parent.name
-SCOPES = [
-    "https://www.googleapis.com/auth/cloud-platform",
-    "https://www.googleapis.com/auth/datastore",
-]
+SCOPES = ["https://www.googleapis.com/auth/datastore"]
 
 # Configure logging
 logging.basicConfig(

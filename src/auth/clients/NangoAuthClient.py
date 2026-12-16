@@ -1,3 +1,4 @@
+import hashlib
 import os
 import time
 import asyncio
@@ -23,6 +24,49 @@ logger = logging.getLogger("nango-auth-client")
 
 # Retryable HTTP status codes
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+_SAFE_ERROR_CODES = {
+    "invalid_client",
+    "invalid_credentials",
+    "invalid_grant",
+    "invalid_request",
+    "invalid_scope",
+    "invalid_token",
+    "unauthorized",
+    "access_denied",
+    "server_error",
+    "temporarily_unavailable",
+}
+
+
+def _safe_http_error(response: requests.Response | httpx.Response) -> str:
+    fields = [f"status={response.status_code}"]
+    # Correlate requests without trusting a provider not to echo a token as its ID.
+    for header in (
+        "nango-operation-id",
+        "nango-request-id",
+        "x-nango-request-id",
+        "x-request-id",
+    ):
+        request_id = response.headers.get(header)
+        if isinstance(request_id, str) and 0 < len(request_id) <= 256:
+            digest = hashlib.sha256(request_id.encode()).hexdigest()[:16]
+            fields.append(f"request_id_sha256={digest}")
+            break
+    if len(response.content) <= 8192:
+        try:
+            body = response.json()
+        except (ValueError, RecursionError):
+            body = None
+        if isinstance(body, dict):
+            error = body.get("error", body)
+            if isinstance(error, str):
+                error = {"code": error}
+            if isinstance(error, dict):
+                for key in ("code", "type"):
+                    value = error.get(key)
+                    if isinstance(value, str) and value in _SAFE_ERROR_CODES:
+                        fields.append(f"{key}={value}")
+    return " ".join(fields)
 
 
 class JWTTokenResponse(TypedDict):
@@ -248,8 +292,8 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                     cred_err.record_failure(service_name, cred_err.MISSING)
                     return None
 
+                last_error = _safe_http_error(response)
                 if response.status_code in _RETRYABLE_STATUS_CODES:
-                    last_error = f"HTTP {response.status_code}: {response.text}"
                     logger.warning(
                         f"[get_user_credentials] retryable error (attempt {attempt + 1}/{self._MAX_RETRIES}) "
                         f"for {service_name} connection {connection_id}: {last_error}"
@@ -257,7 +301,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                 else:
                     # Non-retryable error (4xx other than 404/429)
                     logger.error(
-                        f"Failed to get connection details for {service_name} connection {connection_id}: {response.text}"
+                        f"Failed to get connection details for {service_name} connection {connection_id}: {last_error}"
                     )
                     reason = cred_err.classify_nango_failure(
                         response.status_code, response.text
@@ -267,7 +311,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                     return None
 
             except (ConnectionError, Timeout) as e:
-                last_error = str(e)
+                last_error = type(e).__name__
                 logger.warning(
                     f"[get_user_credentials] network error (attempt {attempt + 1}/{self._MAX_RETRIES}) "
                     f"for {service_name} connection {connection_id}: {last_error}"
@@ -311,8 +355,8 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                     cred_err.record_failure(service_name, cred_err.MISSING)
                     return None
 
+                last_error = _safe_http_error(response)
                 if response.status_code in _RETRYABLE_STATUS_CODES:
-                    last_error = f"HTTP {response.status_code}: {response.text}"
                     logger.warning(
                         f"[get_user_credentials] retryable error (attempt {attempt + 1}/{self._MAX_RETRIES}) "
                         f"for {service_name} connection {connection_id}: {last_error}"
@@ -320,7 +364,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                 else:
                     # Non-retryable error (4xx other than 404/429)
                     logger.error(
-                        f"Failed to get connection details for {service_name} connection {connection_id}: {response.text}"
+                        f"Failed to get connection details for {service_name} connection {connection_id}: {last_error}"
                     )
                     reason = cred_err.classify_nango_failure(
                         response.status_code, response.text
@@ -330,7 +374,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
                     return None
 
             except (httpx.ConnectError, httpx.TimeoutException) as e:
-                last_error = str(e)
+                last_error = type(e).__name__
                 logger.warning(
                     f"[get_user_credentials] network error (attempt {attempt + 1}/{self._MAX_RETRIES}) "
                     f"for {service_name} connection {connection_id}: {last_error}"
@@ -405,7 +449,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
 
         except Exception as e:
             logger.error(
-                f"Error retrieving credentials for {service_name} connection {connection_id}: {str(e)}"
+                f"Error retrieving credentials for {service_name} connection {connection_id}: {type(e).__name__}"
             )
             return None
 
@@ -472,7 +516,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
 
         except Exception as e:
             logger.error(
-                f"Error retrieving credentials for {service_name} connection {connection_id}: {str(e)}"
+                f"Error retrieving credentials for {service_name} connection {connection_id}: {type(e).__name__}"
             )
             return None
 
@@ -503,7 +547,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
 
             if response.status_code != 200:
                 logger.error(
-                    f"Failed to get provider info for {service_name}: {response.text}"
+                    f"Failed to get provider info for {service_name}: {_safe_http_error(response)}"
                 )
                 raise ValueError(f"Failed to get provider info for {service_name}")
 
@@ -520,7 +564,9 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
 
             return oauth_config
         except Exception as e:
-            logger.error(f"Error retrieving OAuth config for {service_name}: {str(e)}")
+            logger.error(
+                f"Error retrieving OAuth config for {service_name}: {type(e).__name__}"
+            )
             raise
 
     def save_user_credentials(
@@ -563,7 +609,7 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
 
             if response.status_code != 200:
                 logger.error(
-                    f"Failed to save credentials for {service_name} connection {connection_id}: {response.text}"
+                    f"Failed to save credentials for {service_name} connection {connection_id}: {_safe_http_error(response)}"
                 )
                 return
 
@@ -572,5 +618,5 @@ class NangoAuthClient(BaseAuthClient[CredentialsT]):
             )
         except Exception as e:
             logger.error(
-                f"Error saving credentials for {service_name} connection {connection_id}: {str(e)}"
+                f"Error saving credentials for {service_name} connection {connection_id}: {type(e).__name__}"
             )
