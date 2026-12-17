@@ -22,6 +22,8 @@ import pytest
 
 from src.servers import remote
 
+from tests.servers.test_tool_annotations import PROVIDERS, assert_annotations
+
 from tests.servers.test_protocol_negotiation import (
     MODERN,
     Rpc,
@@ -49,6 +51,7 @@ def running(real_app) -> Iterator[RunningServer]:
 def discovered_server_names() -> list[str]:
     remote.servers.clear()
     remote.discover_servers()
+    assert set(remote.servers) == set(PROVIDERS)
     return sorted(remote.servers)
 
 
@@ -66,3 +69,8 @@ def test_server_lists_the_same_tools_on_both_eras(
     assert rpc.initialize(LEGACY)["protocolVersion"] == LEGACY
     legacy_tools = rpc.call("tools/list", protocol_version=LEGACY)["tools"]
     assert sorted(t["name"] for t in legacy_tools) == modern_names
+    for tool in [*modern_tools, *legacy_tools]:
+        assert_annotations(tool)
+    assert {t["name"]: t["annotations"] for t in modern_tools} == {
+        t["name"]: t["annotations"] for t in legacy_tools
+    }

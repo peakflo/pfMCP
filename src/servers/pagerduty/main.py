@@ -13,6 +13,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -91,6 +93,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user",
                 description="Get details about an existing user in PagerDuty",
                 inputSchema={
@@ -118,6 +121,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_incidents",
                 description="List existing incidents from PagerDuty",
                 inputSchema={
@@ -218,6 +222,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_services",
                 description="List existing services from PagerDuty",
                 inputSchema={
@@ -281,6 +286,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_schedules",
                 description="List on-call schedules from PagerDuty",
                 inputSchema={
@@ -321,6 +327,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_schedule",
                 description="Create a new on-call schedule in PagerDuty",
                 inputSchema={
@@ -439,6 +446,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_schedule",
                 description="Get details about an existing schedule in PagerDuty",
                 inputSchema={
@@ -474,6 +482,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_schedule",
                 description="Delete an on-call schedule in PagerDuty",
                 inputSchema={
@@ -492,6 +501,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_oncalls",
                 description="List on-call entries from PagerDuty",
                 inputSchema={
@@ -558,6 +568,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_notifications",
                 description="List notifications from PagerDuty",
                 inputSchema={

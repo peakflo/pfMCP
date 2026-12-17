@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from google.oauth2.credentials import Credentials
@@ -71,6 +73,7 @@ def create_server(user_id, api_key=None):
         """Register all supported tools for Google Meet."""
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_meeting",
                 description="Create a new meeting",
                 inputSchema={
@@ -102,6 +105,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_attendees",
                 description="Add attendees to a meeting.",
                 inputSchema={
@@ -118,6 +122,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_meetings_by_date",
                 description="Fetch all meetings for a given date.",
                 inputSchema={
@@ -132,6 +137,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meeting_details",
                 description="Get details of a meeting by meeting id.",
                 inputSchema={
@@ -141,6 +147,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_meeting",
                 description="Update a meeting by meeting id.",
                 inputSchema={
@@ -168,6 +175,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_meeting",
                 description="Delete a meeting by meeting id.",
                 inputSchema={

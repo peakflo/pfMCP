@@ -19,6 +19,8 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -246,6 +248,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_emails",
                 description="Read emails from Outlook. Fetches emails based on specified filters.",
                 inputSchema={
@@ -271,6 +274,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_email",
                 description="Send an email using Outlook",
                 inputSchema={
@@ -299,6 +303,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="move_email",
                 description="Move an email to a different folder like inbox, junkemail, drafts using Outlook",
                 inputSchema={
@@ -317,6 +322,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="forward_email",
                 description="Forward an email using Outlook",
                 inputSchema={
@@ -342,6 +348,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="categorize_email",
                 description="Categorize an email using Outlook",
                 inputSchema={

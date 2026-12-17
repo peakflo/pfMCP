@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -164,6 +166,7 @@ def create_server(user_id, api_key=None):
         # Overview tools
         overview_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="domain_rating",
                 description="Get domain rating for a domain",
                 inputSchema={
@@ -198,6 +201,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="backlinks_stats",
                 description="Get backlinks statistics for a domain or URL",
                 inputSchema={
@@ -239,6 +243,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="outlinks_stats",
                 description="Get outlinks statistics for a domain or URL",
                 inputSchema={
@@ -276,6 +281,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="metrics",
                 description="Get comprehensive metrics for a domain or URL",
                 inputSchema={
@@ -326,6 +332,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="metrics_by_country",
                 description="Get metrics filtered by country for a domain or URL",
                 inputSchema={
@@ -378,6 +385,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="pages_by_traffic",
                 description="Get pages by traffic for a domain or URL",
                 inputSchema={
@@ -428,6 +436,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="domain_rating_history",
                 description="Get domain rating history for a domain",
                 inputSchema={
@@ -469,6 +478,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="url_rating_history",
                 description="Get URL rating history for a URL",
                 inputSchema={
@@ -510,6 +520,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="refdomains_history",
                 description="Get referring domains history for a domain or URL",
                 inputSchema={
@@ -561,6 +572,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="pages_history",
                 description="Get pages history for a domain or URL",
                 inputSchema={
@@ -616,6 +628,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="metrics_history",
                 description="Get metrics history for a domain or URL",
                 inputSchema={
@@ -680,6 +693,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="keywords_history",
                 description="Get keywords history for a domain or URL",
                 inputSchema={
@@ -739,6 +753,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="total_search_volume_history",
                 description="Get total search volume history for a domain or URL",
                 inputSchema={
@@ -808,6 +823,7 @@ def create_server(user_id, api_key=None):
         # Backlinks profile tools
         backlinks_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="backlinks",
                 description="Get backlinks for a domain or URL",
                 inputSchema={
@@ -859,6 +875,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="broken_backlinks",
                 description="Get broken backlinks for a domain or URL",
                 inputSchema={
@@ -904,6 +921,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="refdomains",
                 description="Get referring domains for a domain or URL",
                 inputSchema={
@@ -949,6 +967,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="anchors",
                 description="Get anchor text for a domain or URL",
                 inputSchema={
@@ -998,6 +1017,7 @@ def create_server(user_id, api_key=None):
         # Organic search tools
         organic_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="organic_keywords",
                 description="Get organic keywords for a domain or URL",
                 inputSchema={
@@ -1064,6 +1084,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="organic_competitors",
                 description="Get organic competitors for a domain or URL",
                 inputSchema={
@@ -1130,6 +1151,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="top_pages",
                 description="Get top organic pages for a domain",
                 inputSchema={
@@ -1200,6 +1222,7 @@ def create_server(user_id, api_key=None):
         # Paid search tools
         paid_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="paid_pages",
                 description="Get paid pages for a domain or URL",
                 inputSchema={
@@ -1270,6 +1293,7 @@ def create_server(user_id, api_key=None):
         # Pages tools
         pages_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="best_by_external_links",
                 description="Get pages with the most external links",
                 inputSchema={
@@ -1324,6 +1348,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="best_by_internal_links",
                 description="Get pages with the most internal links",
                 inputSchema={
@@ -1377,6 +1402,7 @@ def create_server(user_id, api_key=None):
         # Outgoing links tools
         outgoing_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="linked_domains",
                 description="Get domains that are linked from the target",
                 inputSchema={
@@ -1426,6 +1452,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="outgoing_external_anchors",
                 description="Get external anchor texts used in outgoing links",
                 inputSchema={
@@ -1475,6 +1502,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="outgoing_internal_anchors",
                 description="Get internal anchor texts used in outgoing links",
                 inputSchema={
@@ -1528,6 +1556,7 @@ def create_server(user_id, api_key=None):
         # Keywords Explorer tools
         keywords_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="keywords_overview",
                 description="Get metrics for keywords from Keywords Explorer",
                 inputSchema={
@@ -1591,6 +1620,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="volume_history",
                 description="Get search volume history for a keyword",
                 inputSchema={
@@ -1631,6 +1661,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="volume_by_country",
                 description="Get search volume by country for a keyword",
                 inputSchema={
@@ -1663,6 +1694,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="matching_terms",
                 description="Get matching terms for keywords",
                 inputSchema={
@@ -1722,6 +1754,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="related_terms",
                 description="Get related terms for keywords",
                 inputSchema={
@@ -1781,6 +1814,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_suggestions",
                 description="Get search suggestions for keywords",
                 inputSchema={

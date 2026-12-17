@@ -19,6 +19,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 SERVICE_NAME = Path(__file__).parent.name
@@ -103,6 +105,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_top_stories",
                 description="Get the top stories from Hacker News with optional limit",
                 inputSchema={
@@ -116,6 +119,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_latest_posts",
                 description="Get the latest stories from Hacker News with optional limit",
                 inputSchema={
@@ -129,6 +133,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_story_details",
                 description="Get a specific story by ID",
                 inputSchema={
@@ -143,6 +148,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_comments",
                 description="Get comments for a specific story with optional limit",
                 inputSchema={
@@ -161,6 +167,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user",
                 description="Get information about a Hacker News user",
                 inputSchema={
@@ -175,6 +182,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_stories_by_type",
                 description="Get stories by type (top, new, best, ask, show, job) with optional limit",
                 inputSchema={

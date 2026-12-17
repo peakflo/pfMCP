@@ -17,6 +17,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -287,6 +289,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_event_types",
                 description="List all available event types (meeting templates)",
                 inputSchema={
@@ -310,6 +313,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["default"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_availability",
                 description="Get available time slots for a specific event type",
                 inputSchema={
@@ -341,6 +345,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["default"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_scheduled_events",
                 description="List scheduled events in a given time range",
                 inputSchema={
@@ -372,6 +377,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["default"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_event",
                 description="Cancel a scheduled event",
                 inputSchema={
@@ -397,6 +403,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["default"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_scheduling_link",
                 description="Create a single-use scheduling link for a specific event type",
                 inputSchema={

@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -97,6 +99,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="serpapi_search",
                 description="Search Google using SerpAPI",
                 inputSchema={

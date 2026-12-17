@@ -10,6 +10,8 @@ import logging
 from pathlib import Path
 import googlemaps
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -103,6 +105,7 @@ def create_server(user_id, api_key=None):
 
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="address_to_coordinates",
                 description="Get the coordinates of an address",
                 inputSchema={
@@ -117,6 +120,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="coordinates_to_address",
                 description="Get the address of a set of coordinates",
                 inputSchema={
@@ -135,6 +139,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_places",
                 description="Search for places around a set of coordinates",
                 inputSchema={
@@ -162,6 +167,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_place_details",
                 description="Get details about a place",
                 inputSchema={
@@ -176,6 +182,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_place_reviews",
                 description="Retrieve place reviews",
                 inputSchema={
@@ -194,6 +201,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_distance_matrix",
                 description="Get the distance and duration between two sets of coordinates",
                 inputSchema={
@@ -212,6 +220,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_elevation",
                 description="Get the elevation of a set of coordinates",
                 inputSchema={
@@ -230,6 +239,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_directions",
                 description="Get directions between two sets of coordinates",
                 inputSchema={

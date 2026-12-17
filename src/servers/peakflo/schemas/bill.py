@@ -1,4 +1,4 @@
-from peakflo.schemas.purchase_order import (
+from .purchase_order import (
     ap_attachment_file_types,
     custom_field_details_schema,
 )

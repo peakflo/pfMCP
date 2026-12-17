@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent
 
@@ -254,6 +256,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         """
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_identity",
                 description="Get the current user's information with optional fields and includes",
                 inputSchema={
@@ -273,6 +276,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaigns",
                 description="Get campaigns owned by the authorized user",
                 inputSchema={
@@ -292,6 +296,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign",
                 description="Get information about a single Campaign by ID",
                 inputSchema={
@@ -316,6 +321,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign_members",
                 description="Get members of a specific campaign",
                 inputSchema={
@@ -340,6 +346,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_campaign_posts",
                 description="Get a list of all posts on a given campaign",
                 inputSchema={
@@ -354,6 +361,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_post",
                 description="Get details of a specific post",
                 inputSchema={

@@ -5,6 +5,8 @@ import json
 import logging
 import snowflake.connector
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import TextContent, Tool
 from mcp.server.models import InitializationOptions
 
@@ -40,6 +42,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_database",
                 description="Create a new database in Snowflake",
                 inputSchema={
@@ -49,11 +52,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_databases",
                 description="List all databases in Snowflake",
                 inputSchema={"type": "object", "properties": {}, "required": []},
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_table",
                 description="Create a table in a specified database and schema",
                 inputSchema={
@@ -69,6 +74,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tables",
                 description="List all tables in a database",
                 inputSchema={
@@ -81,6 +87,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="describe_table",
                 description="Describe structure of a table",
                 inputSchema={
@@ -95,11 +102,13 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_warehouses",
                 description="List all warehouses",
                 inputSchema={"type": "object", "properties": {}, "required": []},
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_warehouse",
                 description="Create a new warehouse",
                 inputSchema={
@@ -114,6 +123,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="execute_query",
                 description="Execute a SQL query",
                 inputSchema={

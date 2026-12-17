@@ -23,6 +23,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from google.oauth2.credentials import Credentials
@@ -109,6 +111,7 @@ def create_server(user_id, api_key=None):
         """List available GSC tools."""
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_sites",
                 description="List all sites/properties the user has access to in Google Search Console",
                 inputSchema={
@@ -118,6 +121,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="query_search_analytics",
                 description="Query search analytics data (clicks, impressions, CTR, position, queries) for a site, optionally filtered by page URL",
                 inputSchema={
@@ -157,6 +161,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_sitemaps",
                 description="List all sitemaps submitted for a site",
                 inputSchema={
@@ -171,6 +176,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="inspect_url",
                 description="Request URL inspection data for a specific URL in a site property. Returns indexing status, crawl info, and mobile usability.",
                 inputSchema={
