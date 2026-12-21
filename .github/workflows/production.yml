@@ -13,6 +13,14 @@ on:
         description: Validate production deploy authorization without releasing
         type: boolean
         default: true
+      publish_secrets:
+        description: Publish non-empty GitHub Secrets into pre-created Secret Manager shells before deploy (not during validation)
+        type: boolean
+        default: false
+      publish_secret_keys:
+        description: 'all or a comma-separated subset of pf-mcp-nango-secret-key,pf-mcp-credential-broker-secret'
+        type: string
+        default: "all"
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
@@ -38,8 +46,6 @@ jobs:
       - name: Prepare runtime environment
         if: github.event_name != 'workflow_dispatch' || !inputs.validate_only
         env:
-          NANGO_SECRET_KEY: ${{ secrets.PROD_NANGO_SECRET_KEY }}
-          PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.PROD_PF_MCP_CREDENTIAL_BROKER_SECRET }}
           NANGO_HOST: ${{ vars.PROD_NANGO_HOST || 'https://api.nango.dev' }}
           PEAKFLO_BILLING_API_BASE_URL: ${{ secrets.PROD_BILLING_ADDRESS }}
           GCS_BUCKET_NAME: ${{ vars.PROD_GCS_BUCKET_NAME }}
@@ -53,7 +59,6 @@ jobs:
           from pathlib import Path
 
           keys = (
-              "NANGO_SECRET_KEY", "PF_MCP_CREDENTIAL_BROKER_SECRET",
               "NANGO_HOST", "PEAKFLO_BILLING_API_BASE_URL", "GCS_BUCKET_NAME",
               "GMAIL_PUBSUB_TOPIC", "OUTLOOK_WEBHOOK_URL", "PEAKFLO_AI_SLACK_BOT_USER_ID",
           )
@@ -110,6 +115,15 @@ jobs:
           docker build --tag "$IMAGE" .
           docker push "$IMAGE"
 
+      - name: Publish selected secret versions
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_secrets == true && !inputs.validate_only
+        env:
+          GCP_PROJECT: workflo-prod
+          PUBLISH_SECRET_KEYS: ${{ inputs.publish_secret_keys }}
+          NANGO_SECRET_KEY: ${{ secrets.PROD_NANGO_SECRET_KEY }}
+          PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.PROD_PF_MCP_CREDENTIAL_BROKER_SECRET }}
+        run: bash .github/scripts/publish-secret-versions.sh
+
       - name: Deploy to GCP
         if: github.event_name != 'workflow_dispatch' || !inputs.validate_only
         env:
@@ -117,4 +131,5 @@ jobs:
         run: |
           gcloud run deploy pf-mcp --project=workflo-prod --region=us-central1 \
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" --memory=1Gi \
+            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
             --service-account=pf-mcp-runtime@workflo-prod.iam.gserviceaccount.com
