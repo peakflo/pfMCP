@@ -1,0 +1,86 @@
+"""Local tool adapter for the dedicated Google Cloud worker.
+
+Run as a loopback-only sidecar. Never register this app in the public MCP
+router. The parent checks the signed job, issues the target access token and
+fixes the project and tool. The adapter has no user credential lookup.
+"""
+
+from contextlib import closing
+import asyncio
+import json
+import os
+import re
+
+from aiohttp import web
+from google.cloud import firestore
+from google.oauth2.credentials import Credentials
+from mcp.types import CallToolRequest, CallToolRequestParams
+
+from src.servers.bigquery.main import _execute
+from src.servers.firestore.main import create_server
+
+
+async def execute(request: web.Request) -> web.Response:
+    """Run one existing tool with credentials scoped to this call."""
+    authorization = request.headers.get("Authorization", "")
+    if not re.fullmatch(r"Bearer [A-Za-z0-9._~+/=-]+", authorization):
+        raise web.HTTPUnauthorized()
+    token = authorization.removeprefix("Bearer ")
+    try:
+        job = await request.json()
+        project = job["projectId"]
+        tool = job["tool"]
+        args = job["arguments"]
+        if not isinstance(args, dict) or not re.fullmatch(
+            r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project
+        ):
+            raise ValueError()
+        if job["service"] == "google-bigquery":
+            # Preserve the existing dry run, reference checks and billing cap.
+            result = await asyncio.to_thread(_execute, token, tool, args, {project})
+            text = json.dumps(result)
+        elif job["service"] == "google-firestore":
+            if (
+                os.getenv("FIRESTORE_EMULATOR_HOST")
+                or args.get("database", "(default)") != "(default)"
+            ):
+                raise ValueError()
+            with closing(
+                firestore.Client(project=project, credentials=Credentials(token=token))
+            ) as client:
+                server = create_server("worker", worker_client=client)
+                reply = await server.dispatch(
+                    CallToolRequest(
+                        params=CallToolRequestParams(name=tool, arguments=args)
+                    )
+                )
+                if reply.is_error or not reply.content:
+                    raise ValueError()
+                text = reply.content[0].text
+        else:
+            raise ValueError()
+    except Exception:
+        # Client exceptions can contain the original request or response.
+        return web.json_response(
+            {
+                "error": "Check the Google tool arguments and target account permissions."
+            },
+            status=400,
+        )
+    return web.json_response(
+        {
+            "isError": False,
+            "content": [{"type": "text", "text": text.replace(token, "[REDACTED]")}],
+        }
+    )
+
+
+def create_app() -> web.Application:
+    """Only the parent worker can reach this loopback listener."""
+    app = web.Application(client_max_size=2 * 1024 * 1024)
+    app.router.add_post("/tool", execute)
+    return app
+
+
+if __name__ == "__main__":
+    web.run_app(create_app(), host="127.0.0.1", port=8091, access_log=None)
