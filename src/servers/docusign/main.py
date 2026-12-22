@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import (
     Resource,
@@ -180,6 +182,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         tools.extend(
             [
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_templates",
                     description="Retrieve a list of templates from your DocuSign account",
                     inputSchema={
@@ -238,6 +241,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_template",
                     description="Retrieve detailed information about a specific DocuSign template",
                     inputSchema={
@@ -265,6 +269,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_template",
                     description="Create a new template in your DocuSign account",
                     inputSchema={
@@ -321,6 +326,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_envelope",
                     description="Create a new envelope in DocuSign for sending documents for signature. Must include document(s), recipient(s) with tabs, and a subject line.",
                     inputSchema={
@@ -468,6 +474,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_envelope",
                     description="Retrieve detailed information about a specific DocuSign envelope",
                     inputSchema={
@@ -499,6 +506,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="send_envelope",
                     description="Send a draft envelope that was previously created but not sent. The envelope must be complete with all required components (documents, recipients, tabs, and subject line) before it can be sent. You can provide missing components to complete the envelope.",
                     inputSchema={
@@ -643,6 +651,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_envelope_status_bulk",
                     description="Retrieve status information for multiple DocuSign envelopes in a single request",
                     inputSchema={
@@ -675,6 +684,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_user",
                     description="Add a new user to your DocuSign account",
                     inputSchema={
@@ -744,6 +754,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_users",
                     description="Retrieve a list of users from your DocuSign account",
                     inputSchema={
@@ -790,6 +801,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                     requiredScopes=["signature", "impersonation"],
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_user",
                     description="Retrieve detailed information about a specific DocuSign user",
                     inputSchema={

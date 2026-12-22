@@ -13,6 +13,8 @@ import logging
 from pathlib import Path
 
 import aiohttp
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -84,6 +86,7 @@ def create_server(user_id, api_key=None):
         """
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meeting",
                 description="Retrieve a meeting by its ID",
                 inputSchema={
@@ -98,6 +101,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meetings",
                 description="Retrieve a list of meetings with optional filtering",
                 inputSchema={
@@ -140,6 +144,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_transcript",
                 description="Retrieve the transcript for a specific meeting",
                 inputSchema={
@@ -154,6 +159,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_highlights",
                 description="Retrieve the highlights for a specific meeting",
                 inputSchema={
@@ -168,6 +174,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="health_check",
                 description="Check the health status of the TLDV API",
                 inputSchema={"type": "object", "properties": {}},

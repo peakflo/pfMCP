@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import Resource, TextContent, Tool, ImageContent, EmbeddedResource
 from mcp.server.lowlevel.helper_types import ReadResourceContents
 from src.utils.mcp_compat import NotificationOptions, Server
@@ -107,6 +109,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_authorized_user",
                 description="Get information about the authorized Webflow user",
                 inputSchema={
@@ -115,6 +118,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_sites",
                 description="List all sites the provided access token is able to access",
                 inputSchema={
@@ -123,6 +127,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_site",
                 description="Get details of a specific site by its ID",
                 inputSchema={
@@ -137,6 +142,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_custom_domains",
                 description="Get a list of all custom domains related to a site",
                 inputSchema={
@@ -151,6 +157,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_forms",
                 description="List forms for a given site",
                 inputSchema={
@@ -173,6 +180,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_form_submissions",
                 description="List form submissions for a given form",
                 inputSchema={
@@ -195,6 +203,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_form_submission",
                 description="Get information about a specific form submission",
                 inputSchema={
@@ -209,6 +218,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_form_submissions_by_site",
                 description="List form submissions for a given site",
                 inputSchema={
@@ -235,6 +245,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_form_submission",
                 description="Delete a form submission",
                 inputSchema={
@@ -249,6 +260,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_pages",
                 description="List all pages for a site",
                 inputSchema={
@@ -275,6 +287,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_page_metadata",
                 description="Get metadata information for a single page",
                 inputSchema={
@@ -293,6 +306,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_page_content",
                 description="Get content from a static page",
                 inputSchema={
@@ -319,6 +333,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_collections",
                 description="List all Collections within a Site",
                 inputSchema={
@@ -333,6 +348,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_collection",
                 description="Get the full details of a collection from its ID",
                 inputSchema={
@@ -347,6 +363,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_collection",
                 description="Delete a collection using its ID",
                 inputSchema={
@@ -361,6 +378,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_collection",
                 description="Create a Collection for a site",
                 inputSchema={
@@ -392,6 +410,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_collection_items_staging",
                 description="List all Items within a Collection",
                 inputSchema={
@@ -438,6 +457,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_collection_item_staging",
                 description="Get details of a selected Collection Item",
                 inputSchema={
@@ -460,6 +480,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_collection_item_staging",
                 description="Update a selected Item in a Collection",
                 inputSchema={
@@ -494,6 +515,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_collection_items_staging",
                 description="Update a single item or multiple items in a Collection",
                 inputSchema={
@@ -538,6 +560,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_collection_item_staging",
                 description="Create Item in a Collection",
                 inputSchema={
@@ -564,6 +587,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_collection_item_staging",
                 description="Delete an item from a collection",
                 inputSchema={
@@ -586,6 +610,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_collection_items_staging",
                 description="Delete Items from a Collection",
                 inputSchema={
@@ -618,6 +643,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_users",
                 description="Get a list of users for a site",
                 inputSchema={
@@ -644,6 +670,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user",
                 description="Get a User by ID",
                 inputSchema={
@@ -662,6 +689,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_user",
                 description="Delete a User by ID",
                 inputSchema={
@@ -680,6 +708,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="invite_user",
                 description="Create and invite a user with an email address",
                 inputSchema={

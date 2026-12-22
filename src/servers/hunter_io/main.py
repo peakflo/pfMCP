@@ -5,6 +5,8 @@ import logging
 from typing import Dict, Any, List
 import requests
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import TextContent
 from mcp.server.models import InitializationOptions
 
@@ -47,6 +49,7 @@ def create_server(user_id, api_key=None):
         return [
             # Core API Tools
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="domain_search",
                 description="Search all email addresses for a given domain.",
                 inputSchema={
@@ -66,6 +69,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="email_finder",
                 description="Find a specific email address using domain and name and full name.",
                 inputSchema={
@@ -88,6 +92,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="email_verifier",
                 description="Check the deliverability of a given email address.",
                 inputSchema={
@@ -102,6 +107,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="email_count",
                 description="Check how many email addresses Hunter has for a given domain .",
                 inputSchema={
@@ -116,6 +122,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="email_enrichment",
                 description="Get detailed information about an email address.",
                 inputSchema={
@@ -130,6 +137,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="company_enrichment",
                 description="Get detailed information about a company.",
                 inputSchema={
@@ -144,12 +152,14 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="account_info",
                 description="Get your Hunter.io account information.",
                 inputSchema={"type": "object", "properties": {}},
             ),
             # Leads Tools
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_leads",
                 description="Get all leads or filter them by various criteria.",
                 inputSchema={
@@ -188,6 +198,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_lead",
                 description="Get a specific lead by ID.",
                 inputSchema={
@@ -202,6 +213,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_lead",
                 description="Create a new lead with detailed information.",
                 inputSchema={
@@ -271,6 +283,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_lead",
                 description="Update an existing lead by ID.",
                 inputSchema={
@@ -344,6 +357,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_lead",
                 description="Delete a lead by ID.",
                 inputSchema={
@@ -359,11 +373,13 @@ def create_server(user_id, api_key=None):
             ),
             # Leads Lists Tools
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_leads_lists",
                 description="Get all leads lists or filter them.",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_leads_list",
                 description="Get a specific leads list by ID.",
                 inputSchema={
@@ -378,6 +394,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_leads_list",
                 description="Create a new leads list.",
                 inputSchema={
@@ -392,6 +409,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_leads_list",
                 description="Update a leads list by ID.",
                 inputSchema={
@@ -410,6 +428,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_leads_list",
                 description="Delete a leads list by ID.",
                 inputSchema={
@@ -425,11 +444,13 @@ def create_server(user_id, api_key=None):
             ),
             # Campaign Tools
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_campaigns",
                 description="List all campaigns in your account.",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_campaign_recipients",
                 description="List all recipients of a campaign.",
                 inputSchema={
@@ -444,6 +465,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_campaign_recipients",
                 description="Add recipients to a campaign.",
                 inputSchema={
@@ -468,6 +490,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_campaign_recipients",
                 description="Cancel scheduled emails to recipients in a campaign.",
                 inputSchema={
@@ -487,6 +510,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="start_campaign",
                 description="Start a campaign that is in draft state.",
                 inputSchema={

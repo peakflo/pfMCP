@@ -8,6 +8,8 @@ import logging
 from typing import List, Optional, Iterable
 from atproto import Client, AtUri, SessionEvent, Session
 import mcp.types as types
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 # Add both project root and src directory to Python path
@@ -266,6 +268,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_my_profile",
                 description="Get a user's profile information",
                 inputSchema={
@@ -282,6 +285,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_posts",
                 description="Search the related posts on the Bluesky",
                 inputSchema={
@@ -313,6 +317,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_profiles",
                 description="Search for profiles in Bluesky",
                 inputSchema={
@@ -344,6 +349,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_liked_posts",
                 description="Get a list of posts liked by the user",
                 inputSchema={
@@ -370,6 +376,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_follows",
                 description="Get a list of accounts the user follows",
                 inputSchema={
@@ -396,6 +403,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_posts",
                 description="Get recent posts from a user",
                 inputSchema={
@@ -422,6 +430,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_post",
                 description="Publish a new post",
                 inputSchema={
@@ -461,6 +470,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_post",
                 description="Delete an existing post",
                 inputSchema={
@@ -481,6 +491,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="follow_user",
                 description="Follow another user on bluesky account by passing either DID or account name ",
                 inputSchema={
@@ -505,6 +516,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="unfollow_user",
                 description="Unfollow a user",
                 inputSchema={
@@ -525,6 +537,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="mute_user",
                 description="Mute a user",
                 inputSchema={
@@ -549,6 +562,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="unmute_user",
                 description="Unmute a user",
                 inputSchema={
@@ -573,6 +587,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="block_user",
                 description="Block a user",
                 inputSchema={
@@ -601,6 +616,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="unblock_user",
                 description="Unblock a user",
                 inputSchema={

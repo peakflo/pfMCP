@@ -1,7 +1,7 @@
 from typing import List
 from mcp.types import Tool
 
-from peakflo.tools.peakflo_api import (
+from servers.peakflo.tools.peakflo_api import (
     vendor_tools,
     customer_tools,
     invoice_tools,
@@ -34,6 +34,7 @@ class PeakfloApiToolFactory:
         TODO: Add more granular control over input and output schemas
         """
         return Tool(
+            annotations=tool_schema["annotations"],
             name=tool_schema.get("name"),
             description=tool_schema.get("description"),
             inputSchema=tool_schema.get("inputSchema"),

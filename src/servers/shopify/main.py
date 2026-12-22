@@ -11,6 +11,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -111,6 +113,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> List[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_shop_details",
                 description="Gets the details of a shop in Shopify",
                 inputSchema={
@@ -119,6 +122,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_product",
                 description="Creates a product on Shopify",
                 inputSchema={
@@ -233,6 +237,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_products",
                 description="Retrieves a list of products from Shopify",
                 inputSchema={
@@ -285,6 +290,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_product",
                 description="Retrieves a single product from Shopify by product ID",
                 inputSchema={
@@ -299,6 +305,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_product",
                 description="Deletes a product from Shopify, including all associated variants and media",
                 inputSchema={
@@ -313,6 +320,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_inventory_level",
                 description="Gets the inventory level for a specific inventory item",
                 inputSchema={
@@ -331,6 +339,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="adjust_inventory",
                 description="Adjusts inventory levels for a specific inventory item",
                 inputSchema={
@@ -352,6 +361,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_inventory_tracking",
                 description="Enable or disable inventory tracking for a specific inventory item",
                 inputSchema={
@@ -373,6 +383,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_variant_inventory_item",
                 description="Gets the inventory item ID for a specific product variant",
                 inputSchema={

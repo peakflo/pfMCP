@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 import requests
 
@@ -83,6 +85,7 @@ def create_server(user_id, api_key=None):
         """Register all supported tools for Zoom."""
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_meeting",
                 description="Create a new Zoom meeting",
                 inputSchema={
@@ -109,6 +112,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_meeting",
                 description="Update an existing Zoom meeting",
                 inputSchema={
@@ -136,6 +140,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meeting",
                 description="Get details of a Zoom meeting",
                 inputSchema={
@@ -145,6 +150,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_meetings",
                 description="List all Zoom meetings",
                 inputSchema={
@@ -160,6 +166,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_upcoming_meetings",
                 description="List all upcoming Zoom meetings",
                 inputSchema={
@@ -168,6 +175,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_all_recordings",
                 description="List all recordings",
                 inputSchema={
@@ -186,6 +194,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meeting_recordings",
                 description="Get recordings for a specific meeting",
                 inputSchema={
@@ -195,6 +204,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_meeting_participant_reports",
                 description="Get participant reports for a meeting",
                 inputSchema={
@@ -204,6 +214,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_attendees",
                 description="Add attendees to a Zoom meeting",
                 inputSchema={
@@ -220,6 +231,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_meetings_by_date",
                 description="Fetch all Zoom meetings for a given date",
                 inputSchema={
@@ -234,6 +246,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_meeting",
                 description="Delete a Zoom meeting",
                 inputSchema={

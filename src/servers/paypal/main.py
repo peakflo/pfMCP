@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent
 
@@ -590,6 +592,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         """
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_order",
                 description="Create a new PayPal order",
                 inputSchema={
@@ -620,6 +623,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_order",
                 description="Get details for an order",
                 inputSchema={
@@ -632,6 +636,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="confirm_order",
                 description="Confirm the order with the given payment source",
                 inputSchema={
@@ -663,6 +668,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_plan",
                 description="Create a new billing plan",
                 inputSchema={
@@ -736,6 +742,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_plans",
                 description="List billing plans",
                 inputSchema={
@@ -749,6 +756,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_plan",
                 description="Get details for a plan",
                 inputSchema={
@@ -758,6 +766,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_plan",
                 description="Update a plan",
                 inputSchema={
@@ -771,6 +780,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="activate_plan",
                 description="Activate a plan",
                 inputSchema={
@@ -780,6 +790,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="deactivate_plan",
                 description="Deactivate a plan",
                 inputSchema={
@@ -789,6 +800,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_product",
                 description="Create a new product",
                 inputSchema={
@@ -808,6 +820,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_products",
                 description="List products",
                 inputSchema={
@@ -820,6 +833,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_product",
                 description="Get details for a product",
                 inputSchema={
@@ -829,6 +843,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_product",
                 description="Update a product",
                 inputSchema={
@@ -842,6 +857,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_invoices",
                 description="Search for invoices based on specified criteria",
                 inputSchema={
@@ -894,6 +910,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_subscription",
                 description="Create a new subscription",
                 inputSchema={
@@ -925,6 +942,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_subscription",
                 description="Get details for a subscription",
                 inputSchema={

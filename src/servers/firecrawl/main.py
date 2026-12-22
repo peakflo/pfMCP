@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -156,6 +158,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="scrape_url",
                 description="Scrape a single URL with Firecrawl",
                 inputSchema={
@@ -207,6 +210,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="batch_scrape",
                 description="Scrape multiple URLs in a batch with Firecrawl. ",
                 inputSchema={
@@ -314,6 +318,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_batch_status",
                 description="Check the status of a batch scrape job",
                 inputSchema={
@@ -336,6 +341,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_batch_error",
                 description="Get errors from a batch scrape job",
                 inputSchema={
@@ -358,6 +364,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="crawl_website",
                 description="Crawl a website starting from a base URL",
                 inputSchema={
@@ -410,6 +417,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_crawl_status",
                 description="Check the status of a crawl job",
                 inputSchema={
@@ -432,6 +440,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_crawl",
                 description="Cancel an ongoing crawl job",
                 inputSchema={
@@ -454,6 +463,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="map_website",
                 description="Map all URLs on a website",
                 inputSchema={
@@ -504,6 +514,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="extract_data",
                 description="Extract structured data from URLs",
                 inputSchema={
@@ -555,6 +566,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_extract_status",
                 description="Check the status of an extract job",
                 inputSchema={
@@ -577,6 +589,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="search",
                 description="Search the web and get full page content for search results",
                 inputSchema={
@@ -619,6 +632,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="check_credit_usage",
                 description="Check your Firecrawl credit usage",
                 inputSchema={

@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from twilio.rest import Client
@@ -77,6 +79,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
         return [
             # Messaging
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="send_message",
                 description="Send SMS/MMS/WhatsApp message",
                 inputSchema={
@@ -92,6 +95,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_messages",
                 description="List message history",
                 inputSchema={
@@ -104,6 +108,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_message",
                 description="Fetch a message by SID",
                 inputSchema={
@@ -113,6 +118,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_message",
                 description="Delete a message by SID",
                 inputSchema={
@@ -123,6 +129,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Voice
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="make_call",
                 description="Make an outbound voice call (provide either 'url' for TwiML or 'text' to speak)",
                 inputSchema={
@@ -149,6 +156,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_calls",
                 description="List recent calls",
                 inputSchema={
@@ -161,6 +169,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_call",
                 description="Fetch a call by SID",
                 inputSchema={
@@ -171,6 +180,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Verify
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_verify_services",
                 description="List all Twilio Verify services",
                 inputSchema={
@@ -185,6 +195,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_verify_service",
                 description="Create a new Twilio Verify service",
                 inputSchema={
@@ -215,6 +226,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="start_verification",
                 description="Start a Verify (OTP) request",
                 inputSchema={
@@ -237,6 +249,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="check_verification",
                 description="Check a Verify code",
                 inputSchema={
@@ -260,6 +273,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Lookup
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="lookup_phone_number",
                 description="Lookup phone number intelligence",
                 inputSchema={
@@ -274,6 +288,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Conversations
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_conversation_services",
                 description="List Conversation Services",
                 inputSchema={
@@ -283,6 +298,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_conversation_service",
                 description="Create a Conversation Service",
                 inputSchema={
@@ -292,6 +308,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_conversations",
                 description="List Conversations in a Service",
                 inputSchema={
@@ -304,6 +321,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_conversation",
                 description="Create a Conversation",
                 inputSchema={
@@ -316,6 +334,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_conversation_participant",
                 description="Add a Participant to a Conversation",
                 inputSchema={
@@ -329,6 +348,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="send_conversation_message",
                 description="Send a Message in a Conversation",
                 inputSchema={
@@ -343,6 +363,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Video
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_video_rooms",
                 description="List Video Rooms",
                 inputSchema={
@@ -352,6 +373,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_video_room",
                 description="Create a Video Room",
                 inputSchema={
@@ -365,6 +387,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="fetch_video_room",
                 description="Fetch a Video Room",
                 inputSchema={
@@ -374,6 +397,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="complete_video_room",
                 description="Complete (end) a Video Room",
                 inputSchema={

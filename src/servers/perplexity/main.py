@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import logging
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -230,6 +232,7 @@ def create_server(user_id, api_key=None):
 
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search",
                 description="Search the web using Perplexity's API",
                 inputSchema={
@@ -255,6 +258,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="chat",
                 description="Send a message to Perplexity model without forcing web search",
                 inputSchema={

@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from mcp.types import TextContent, Resource
 from mcp.server.lowlevel.helper_types import ReadResourceContents
@@ -632,16 +634,19 @@ def create_server(user_id: str, api_key: str = None) -> Server:
         """Return a list of available Monday.com tools."""
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_me",
                 description="Get the current user's information",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_boards",
                 description="Get all boards accessible to the user",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_board",
                 description="Get a specific board by ID",
                 inputSchema={
@@ -656,11 +661,13 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_workspaces",
                 description="Get all workspaces accessible to the user",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_board",
                 description="Create a new board within a workspace",
                 inputSchema={
@@ -688,6 +695,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_item",
                 description="Create a new item in a board",
                 inputSchema={
@@ -706,6 +714,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_group",
                 description="Get a specific group within a board",
                 inputSchema={
@@ -724,6 +733,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_item",
                 description="Get a specific item by its ID",
                 inputSchema={
@@ -738,6 +748,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_item",
                 description="Delete a specific item by its ID",
                 inputSchema={
@@ -752,6 +763,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_group",
                 description="Delete a specific group from a board",
                 inputSchema={
@@ -770,6 +782,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="change_column_value",
                 description="Change the value of a column for a specific item",
                 inputSchema={
@@ -796,6 +809,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_column",
                 description="Create a new column in a board",
                 inputSchema={
@@ -818,6 +832,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_group",
                 description="Create a new group in a board",
                 inputSchema={
@@ -836,6 +851,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_subitem",
                 description="Create a new sub-item under a parent item",
                 inputSchema={
@@ -854,6 +870,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_subitem",
                 description="Delete a sub-item by its ID",
                 inputSchema={
@@ -868,6 +885,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_subitems",
                 description="Get all subitems of a specific item",
                 inputSchema={
@@ -882,6 +900,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="archive_item",
                 description="Archive a specific item by its ID",
                 inputSchema={
@@ -896,6 +915,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="archive_group",
                 description="Archive a specific group in a board",
                 inputSchema={
@@ -914,6 +934,7 @@ def create_server(user_id: str, api_key: str = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="archive_board",
                 description="Archive a specific board by its ID",
                 inputSchema={

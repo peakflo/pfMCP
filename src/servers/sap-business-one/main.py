@@ -32,6 +32,7 @@ from mcp.server.models import InitializationOptions
 from mcp.types import TextContent, Tool
 
 from src.auth.constants import SERVICE_NAME_MAP
+from src.utils.tool_annotations import tool_annotations
 from src.utils.mcp_compat import NotificationOptions, Server
 
 SERVICE_NAME = Path(__file__).parent.name
@@ -270,6 +271,7 @@ async def _list(
 
 TOOLS: List[Tool] = [
     Tool(
+        annotations=tool_annotations("read_only"),
         name="list_business_partners",
         description=(
             "List SAP Business One business partners (customers, suppliers or "
@@ -298,6 +300,7 @@ TOOLS: List[Tool] = [
         },
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_business_partner",
         description="Read one business partner by CardCode, with addresses and contacts",
         inputSchema={
@@ -310,6 +313,7 @@ TOOLS: List[Tool] = [
         },
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="list_documents",
         description=(
             "List marketing documents such as A/P invoices, A/R invoices, sales "
@@ -345,6 +349,7 @@ TOOLS: List[Tool] = [
         },
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_document",
         description="Read one marketing document by DocEntry, including its lines",
         inputSchema={
@@ -361,6 +366,7 @@ TOOLS: List[Tool] = [
         },
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="query_entities",
         description=(
             "Read any Service Layer entity set (for example Items, "
@@ -387,6 +393,7 @@ TOOLS: List[Tool] = [
         },
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_entity",
         description="Read one record of any Service Layer entity set by its key. Read-only.",
         inputSchema={

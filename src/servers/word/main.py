@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import httpx
 from docx import Document
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -264,6 +266,7 @@ def create_server(user_id, api_key=None):
         """List available tools for Word"""
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_documents",
                 description="List Word documents from OneDrive",
                 inputSchema={
@@ -291,6 +294,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_document",
                 description="Create a new Word document in OneDrive",
                 inputSchema={
@@ -321,6 +325,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_document",
                 description="Read text content from a Word document",
                 inputSchema={
@@ -343,6 +348,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="write_document",
                 description="Append content to an existing Word document",
                 inputSchema={
@@ -369,6 +375,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_documents",
                 description="Search for Word documents by content",
                 inputSchema={
@@ -397,6 +404,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="download_document",
                 description="Get a download URL for a Word document",
                 inputSchema={
@@ -419,6 +427,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_document",
                 description="Delete a Word document from OneDrive",
                 inputSchema={

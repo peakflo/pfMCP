@@ -14,6 +14,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -256,6 +258,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_workspaces",
                 description="List all workspaces in your Typeform account",
                 inputSchema={
@@ -265,6 +268,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_forms_by_workspace",
                 description="List forms in a specific workspace",
                 inputSchema={
@@ -279,6 +283,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_forms",
                 description="Search for forms in Typeform",
                 inputSchema={
@@ -297,6 +302,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_form_responses",
                 description="Get responses for a specific form",
                 inputSchema={

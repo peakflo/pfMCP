@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from src.utils.microsoft.util import get_credentials, authenticate_and_save_credentials
@@ -301,6 +303,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # USER MANAGEMENT TOOLS
             # Tools for managing users in Microsoft 365
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_users",
                 description="Get all users from Microsoft 365",
                 inputSchema={
@@ -328,6 +331,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # LIST MANAGEMENT TOOLS
             # Tools for creating and retrieving SharePoint lists
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_site_lists",
                 description="List all lists in a SharePoint site",
                 inputSchema={
@@ -345,6 +349,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_list",
                 description="Create a new list in SharePoint",
                 inputSchema={
@@ -375,6 +380,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_list",
                 description="Get details of a SharePoint list by ID or title",
                 inputSchema={
@@ -403,6 +409,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             # LIST-ITEM MANAGEMENT TOOLS
             # Tools for working with items in SharePoint lists
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_list_item",
                 description="Create a new item in a SharePoint list",
                 inputSchema={
@@ -433,6 +440,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_list_item",
                 description="Get details of a specific item in a SharePoint list",
                 inputSchema={
@@ -459,6 +467,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_list_items",
                 description="Get all items from a SharePoint list with filtering and sorting options",
                 inputSchema={
@@ -493,6 +502,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_list_item",
                 description="Delete a specific item from a SharePoint list",
                 inputSchema={
@@ -519,6 +529,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_list_item",
                 description="Update fields of an existing item in a SharePoint list",
                 inputSchema={
@@ -549,6 +560,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="download_file",
                 description="Download a file from the current user's OneDrive",
                 inputSchema={
@@ -567,6 +579,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_folder",
                 description="Create a new folder in the current user's OneDrive",
                 inputSchema={
@@ -590,6 +603,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="upload_file",
                 description="Upload a file to the current user's OneDrive, either from a local path or from a downloadable URL",
                 inputSchema={
@@ -624,6 +638,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_site_page",
                 description="Create a new SharePoint site page",
                 inputSchema={
@@ -672,6 +687,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_site_page",
                 description="Get details of a specific page in a SharePoint site",
                 inputSchema={
@@ -698,6 +714,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_site_pages",
                 description="List all pages in a SharePoint site",
                 inputSchema={
@@ -728,6 +745,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_site_info",
                 description="Get metadata and information about a SharePoint site",
                 inputSchema={
@@ -746,6 +764,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_sites",
                 description="Search for SharePoint sites by keyword",
                 inputSchema={

@@ -16,6 +16,8 @@ import re
 import zoneinfo
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -326,6 +328,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_events",
                 description="List events from Google Calendar for a specified time range, past or future. Without start_date/end_date it lists the next 7 days. Times are shown in the calendar's local timezone with offset (e.g. '14:00 +07:00').",
                 inputSchema={
@@ -359,6 +362,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_event",
                 description="Create a new event in Google Calendar. Datetime inputs are treated as local time in the specified timezone (defaults to UTC if omitted).",
                 inputSchema={
@@ -399,6 +403,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_event",
                 description="Update an existing event in Google Calendar. Datetime inputs are treated as local time in the specified timezone (defaults to UTC if omitted).",
                 inputSchema={

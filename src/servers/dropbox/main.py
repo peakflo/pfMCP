@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 # from src.auth.factory import create_auth_client
@@ -99,6 +101,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_files",
                 description="List files or folders in a specific directory in Dropbox",
                 inputSchema={
@@ -124,6 +127,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.metadata.read"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="upload_file",
                 description="Upload a file to a specific directory in Dropbox",
                 inputSchema={
@@ -162,6 +166,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.content.write"],
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_folder",
                 description="Create a folder in a specific directory in Dropbox",
                 inputSchema={
@@ -190,6 +195,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.metadata.write"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete",
                 description="Delete a file or folder from a specific directory in Dropbox",
                 inputSchema={
@@ -216,6 +222,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.content.write", "files.metadata.write"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="download",
                 description="Download a file from a specific directory in Dropbox",
                 inputSchema={
@@ -248,6 +255,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.content.read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search",
                 description="Search for a file or a folder in Dropbox",
                 inputSchema={
@@ -271,6 +279,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.metadata.read"],
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="move",
                 description="Move a file or a folder to a specific directory in Dropbox",
                 inputSchema={
@@ -302,6 +311,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["files.metadata.write"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_info",
                 description="Get information about the current user",
                 inputSchema={"type": "object", "properties": {}, "required": []},
@@ -316,6 +326,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["account_info.read"],
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_file_metadata",
                 description="Get metadata/information about a file in Dropbox",
                 inputSchema={

@@ -13,6 +13,8 @@ from pathlib import Path
 import json
 import requests
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -222,6 +224,7 @@ def create_server(user_id, api_key=None):
         # Project Tools
         project_tools = [
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_project",
                 description=f"Set up a new JIRA project for a team, client, or initiative. {site_selection_description}",
                 inputSchema={
@@ -255,6 +258,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_project",
                 description=f"Retrieve metadata about a specific project. {site_selection_description}",
                 inputSchema={
@@ -270,6 +274,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_project",
                 description=f"Modify project details like name, lead, or description. {site_selection_description}",
                 inputSchema={
@@ -294,6 +299,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_project",
                 description=f"Delete an entire project and its issues. {site_selection_description}",
                 inputSchema={
@@ -309,6 +315,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_projects",
                 description=f"List all accessible JIRA projects. {site_selection_description}",
                 inputSchema={
@@ -323,6 +330,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_issue_types_for_project",
                 description=f"Get all valid issue types (e.g., Task, Bug, Story) for a project. {site_selection_description}",
                 inputSchema={
@@ -342,6 +350,7 @@ def create_server(user_id, api_key=None):
         # Issue Tools
         issue_tools = [
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_issue",
                 description=f"Create a new issue, bug, task, or story in a project. {site_selection_description}",
                 inputSchema={
@@ -392,6 +401,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_issue",
                 description=f"Get full details of an issue (title, description, status, comments, etc.). {site_selection_description}",
                 inputSchema={
@@ -412,6 +422,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_issue",
                 description=f"Modify issue fields such as assignee, priority, or status. {site_selection_description}",
                 inputSchema={
@@ -453,6 +464,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_issue",
                 description=f"Permanently remove an issue from a project. {site_selection_description}",
                 inputSchema={
@@ -468,6 +480,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="transition_my_issue",
                 description=f"Move an assigned issue to a new status (e.g., 'In Progress', 'Done'). {site_selection_description}",
                 inputSchema={
@@ -491,6 +504,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_issues",
                 description=f"List issues by JQL query. {site_selection_description}",
                 inputSchema={
@@ -507,6 +521,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="comment_on_issue",
                 description=f"Add a comment to an issue. {site_selection_description}",
                 inputSchema={
@@ -527,6 +542,7 @@ def create_server(user_id, api_key=None):
         # User-specific Tools
         user_tools = [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_myself",
                 description=f"Get information about the authenticated user. {site_selection_description}",
                 inputSchema={
@@ -535,6 +551,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_my_issues",
                 description=f"Fetch all open issues assigned to the current user. {site_selection_description}",
                 inputSchema={
@@ -553,6 +570,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_my_recent_activity",
                 description=f"View recently updated issues the user interacted with. {site_selection_description}",
                 inputSchema={
@@ -567,6 +585,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_my_permissions",
                 description=f"Determine what actions the user is allowed to perform in a project. {site_selection_description}",
                 inputSchema={
