@@ -14,10 +14,22 @@ import re
 from aiohttp import web
 from google.cloud import firestore
 from google.oauth2.credentials import Credentials
-from mcp.types import CallToolRequest, CallToolRequestParams
+from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
 
-from src.servers.bigquery.main import _execute
+from src.servers.bigquery.main import _execute, create_server as bigquery_server
 from src.servers.firestore.main import create_server
+
+
+async def catalog(server) -> web.Response:
+    listing = await server.dispatch(ListToolsRequest(method="tools/list"))
+    return web.json_response(
+        {
+            "tools": [
+                tool.model_dump(mode="json", by_alias=True, exclude_none=True)
+                for tool in listing.tools
+            ]
+        }
+    )
 
 
 async def execute(request: web.Request) -> web.Response:
@@ -35,7 +47,22 @@ async def execute(request: web.Request) -> web.Response:
             r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project
         ):
             raise ValueError()
+        # Internal operations use the same authenticated loopback transport.
+        # Never advertise these as customer tools or accept a probe destination.
+        if tool in ("__workflo_tools", "__workflo_check") and args:
+            raise ValueError()
         if job["service"] == "google-bigquery":
+            if tool == "__workflo_tools":
+                return await catalog(bigquery_server("worker"))
+            if tool == "__workflo_check":
+                await asyncio.to_thread(
+                    _execute,
+                    token,
+                    "list_datasets",
+                    {"project_id": project, "max_results": 1},
+                    {project},
+                )
+                return web.json_response({"verified": True})
             # Preserve the existing dry run, reference checks and billing cap.
             result = await asyncio.to_thread(_execute, token, tool, args, {project})
             text = json.dumps(result)
@@ -49,6 +76,13 @@ async def execute(request: web.Request) -> web.Response:
                 firestore.Client(project=project, credentials=Credentials(token=token))
             ) as client:
                 server = create_server("worker", worker_client=client)
+                if tool == "__workflo_tools":
+                    return await catalog(server)
+                if tool == "__workflo_check":
+                    await asyncio.to_thread(
+                        lambda: next(iter(client.collections(page_size=1)), None)
+                    )
+                    return web.json_response({"verified": True})
                 reply = await server.dispatch(
                     CallToolRequest(
                         params=CallToolRequestParams(name=tool, arguments=args)
