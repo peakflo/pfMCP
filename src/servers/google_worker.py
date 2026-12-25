@@ -11,7 +11,9 @@ import json
 import os
 import re
 
+import requests
 from aiohttp import web
+from google.api_core.exceptions import PermissionDenied
 from google.cloud import firestore
 from google.oauth2.credentials import Credentials
 from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
@@ -29,6 +31,27 @@ async def catalog(server) -> web.Response:
                 for tool in listing.tools
             ]
         }
+    )
+
+
+def access_denied() -> web.Response:
+    # A completed probe can return a negative verdict. An HTTP failure,
+    # including a 403 from the worker itself, is never a probe verdict.
+    return web.json_response({"verified": False, "reason": "permission_denied"})
+
+
+def bigquery_access_denied(error: ValueError) -> bool:
+    # The existing BigQuery client chains the original HTTPError. Quota
+    # failures can also be 403, so require Google's specific access reason.
+    cause = error.__cause__
+    if not isinstance(cause, requests.HTTPError):
+        return False
+    response = cause.response
+    if response is None or response.status_code != 403:
+        return False
+    return any(
+        item.get("reason") == "accessDenied"
+        for item in response.json()["error"]["errors"]
     )
 
 
@@ -55,13 +78,18 @@ async def execute(request: web.Request) -> web.Response:
             if tool == "__workflo_tools":
                 return await catalog(bigquery_server("worker"))
             if tool == "__workflo_check":
-                await asyncio.to_thread(
-                    _execute,
-                    token,
-                    "list_datasets",
-                    {"project_id": project, "max_results": 1},
-                    {project},
-                )
+                try:
+                    await asyncio.to_thread(
+                        _execute,
+                        token,
+                        "list_datasets",
+                        {"project_id": project, "max_results": 1},
+                        {project},
+                    )
+                except ValueError as error:
+                    if bigquery_access_denied(error):
+                        return access_denied()
+                    raise
                 return web.json_response({"verified": True})
             # Preserve the existing dry run, reference checks and billing cap.
             result = await asyncio.to_thread(_execute, token, tool, args, {project})
@@ -79,9 +107,14 @@ async def execute(request: web.Request) -> web.Response:
                 if tool == "__workflo_tools":
                     return await catalog(server)
                 if tool == "__workflo_check":
-                    await asyncio.to_thread(
-                        lambda: next(iter(client.collections(page_size=1)), None)
-                    )
+                    try:
+                        await asyncio.to_thread(
+                            lambda: next(
+                                client.collections(retry=None, timeout=10), None
+                            )
+                        )
+                    except PermissionDenied:
+                        return access_denied()
                     return web.json_response({"verified": True})
                 reply = await server.dispatch(
                     CallToolRequest(

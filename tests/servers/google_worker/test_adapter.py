@@ -1,9 +1,12 @@
 """Local worker integration tests with fake Google responses."""
 
 import json
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 import pytest
+import requests
+from google.api_core.exceptions import PermissionDenied, ServiceUnavailable
+from google.cloud import firestore
 from aiohttp.test_utils import TestClient, TestServer
 
 from src.servers.google_worker import create_app
@@ -101,14 +104,56 @@ async def test_discovery_uses_real_schemas_without_nango(service, expected):
         client.assert_not_called()
 
 
-async def test_check_reads_only_selected_project_and_returns_no_data(monkeypatch):
+@pytest.mark.parametrize("collections", [[], ["private-collection"]])
+async def test_firestore_check_uses_installed_client(monkeypatch, collections):
     monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
-    with patch("src.servers.google_worker.firestore.Client") as client, patch(
-        "src.servers.google_worker._execute"
-    ) as run:
+    # Stub only the RPC. The pinned SDK must accept the arguments to collections().
+    with patch.object(
+        firestore.Client, "_firestore_api", new_callable=PropertyMock
+    ) as api:
+        rpc = api.return_value.list_collection_ids
+        rpc.return_value = iter(collections)
         response = await call("google-firestore", "__workflo_check", {})
-        client.return_value.collections.assert_called_once_with(page_size=1)
+        assert response.status == 200
         assert await response.json() == {"verified": True}
+        assert (
+            rpc.call_args.kwargs["request"]["parent"]
+            == "projects/demo-stage/databases/(default)/documents"
+        )
+        rpc.side_effect = PermissionDenied("temporary-token")
+        denied = await call("google-firestore", "__workflo_check", {})
+        assert await denied.json() == {"verified": False, "reason": "permission_denied"}
+        rpc.side_effect = ServiceUnavailable("temporary-token")
+        failure = await call("google-firestore", "__workflo_check", {})
+        assert failure.status != 200
+        assert "temporary-token" not in await failure.text()
+
+
+@pytest.mark.parametrize(
+    "status,reason",
+    [(403, "accessDenied"), (403, "rateLimitExceeded"), (503, "backendError")],
+)
+async def test_only_confirmed_bigquery_access_denials_are_reported(status, reason):
+    with patch("src.servers.bigquery.main.requests.request") as request:
+        reply = requests.Response()
+        reply.status_code = status
+        reply._content = json.dumps(
+            {"error": {"message": "temporary-token", "errors": [{"reason": reason}]}}
+        ).encode()
+        request.return_value = reply
+        response = await call("google-bigquery", "__workflo_check", {})
+        if reason == "accessDenied":
+            assert await response.json() == {
+                "verified": False,
+                "reason": "permission_denied",
+            }
+        else:
+            assert response.status != 200
+        assert "temporary-token" not in await response.text()
+
+
+async def test_bigquery_check_reads_only_selected_project_and_returns_no_data():
+    with patch("src.servers.google_worker._execute") as run:
         response = await call("google-bigquery", "__workflo_check", {})
         run.assert_called_once_with(
             "temporary-token",
