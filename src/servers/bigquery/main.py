@@ -140,6 +140,7 @@ def _request(token: str, method: str, path: str, *, params=None, body=None) -> d
         headers={"Authorization": f"Bearer {token}"},
         params=params,
         json=body,
+        allow_redirects=False,
         timeout=30,
     )
     try:

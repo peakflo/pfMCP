@@ -299,7 +299,9 @@ async def create_firestore_client(user_id, api_key=None, project_id=None):
         raise
 
 
-def create_server(user_id, api_key=None):
+def create_server(
+    user_id, api_key=None, *, worker_client: Optional[firestore.Client] = None
+):
     """Create a new server instance with optional user context"""
     server = Server("firestore-server")
 
@@ -588,9 +590,7 @@ def create_server(user_id, api_key=None):
     async def handle_call_tool(
         name: str, arguments: Dict[str, Any] | None
     ) -> List[TextContent | ImageContent | EmbeddedResource]:
-        logger.info(
-            f"User {server.user_id} calling tool: {name} with arguments: {arguments}"
-        )
+        logger.info("Calling Firestore tool %s", name)
 
         arguments = arguments or {}
         if "use_emulator" in arguments:
@@ -598,7 +598,11 @@ def create_server(user_id, api_key=None):
             arguments.pop("use_emulator", None)
 
         try:
-            client = await create_firestore_client(server.user_id, server.api_key)
+            client = (
+                worker_client
+                if worker_client is not None
+                else await create_firestore_client(server.user_id, server.api_key)
+            )
 
             if name == "query_collection":
                 collection_path = arguments.get("collection_path")
@@ -862,6 +866,10 @@ def create_server(user_id, api_key=None):
                 raise ValueError(f"Unknown tool: {name}")
 
         except Exception as e:
+            if worker_client is not None:
+                raise ValueError(
+                    "Firestore request failed. Check resource permissions and parameters."
+                ) from None
             logger.error(f"Error executing tool {name}: {str(e)}")
             return [
                 TextContent(
