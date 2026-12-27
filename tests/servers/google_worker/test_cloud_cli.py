@@ -53,7 +53,7 @@ def test_read_commands_are_allowed_and_pinned(command):
         ("gcloud run services delete api", "read-only"),
         ("gcloud run services delete list", "changes resources"),
         ("gcloud tasks queues pause list", "changes resources"),
-        ("gcloud projects add-iam-policy-binding list", "connected project"),
+        ("gcloud projects add-iam-policy-binding list", "changes resources"),
         ("gcloud secrets versions access latest --secret=x", "not allowed"),
         ("gcloud container clusters get-credentials main", "not allowed"),
         ("gcloud compute ssh vm-1", "not allowed"),
@@ -69,17 +69,6 @@ def test_read_commands_are_allowed_and_pinned(command):
             "set by the connection",
         ),
         ("gcloud run services list --account=a@b", "set by the connection"),
-        ("gcloud projects describe demo-prod", "connected project"),
-        (
-            "gcloud pubsub topics describe projects/demo-prod/topics/orders",
-            "connected project",
-        ),
-        (
-            "gcloud logging read 'logName=\"projects/demo-prod/logs/x\"'",
-            "connected project",
-        ),
-        ("gcloud organizations list", "not allowed"),
-        ("gcloud iam roles list --organization=123", "set by the connection"),
         ("gcloud run services list | head", "Pipes"),
         ("gcloud run services list; gcloud run services delete api", "Pipes"),
         ("gcloud run services list && echo x", "Pipes"),
@@ -378,66 +367,38 @@ def test_package_is_never_registered_on_the_public_router():
     assert not (Path("src/servers/google_cloud_cli") / "main.py").exists()
 
 
+# Project isolation is the service account's IAM, not this policy. Commands
+# that name another project, the organization or a folder are passed to
+# Google, which refuses them unless the service account has the role.
 @pytest.mark.parametrize(
-    "command",
+    "command,write",
     [
-        "gcloud projects delete demo-prod",
-        "gcloud projects add-iam-policy-binding demo-prod --member=user:a@b.c "
-        "--role=roles/owner",
-        "gcloud projects set-iam-policy demo-prod policy.json",
-        "gcloud pubsub topics publish projects/demo-prod/topics/t --message=x",
-        "gcloud run services update api --vpc-connector="
-        "projects/demo-prod/locations/us-central1/connectors/c",
-        "gcloud organizations add-iam-policy-binding 123 --member=user:a@b.c",
-        "gcloud resource-manager folders create --display-name=x",
-        "gcloud iam roles create r --organization=123",
-        "gcloud iam roles create r --folder=456",
+        ("gcloud projects delete demo-prod", True),
+        (
+            "gcloud projects add-iam-policy-binding demo-prod "
+            "--member=user:a@b.c --role=roles/owner",
+            True,
+        ),
+        ("gcloud pubsub topics publish projects/demo-prod/topics/t --message=x", True),
+        ("gcloud iam roles create r --organization=123", True),
+        ("gcloud resource-manager folders create --display-name=x", True),
+        ("gcloud projects describe demo-prod", False),
+        ("gcloud pubsub topics describe projects/demo-prod/topics/orders", False),
+        ("gcloud organizations list", False),
+        ("gcloud iam roles list --folder=456", False),
     ],
 )
-def test_write_tool_cannot_target_another_project_or_the_organization(command):
-    with pytest.raises(PolicyError):
-        gcloud_command(command, PROJECT, write=True)
-
-
-def test_write_tool_allows_the_connected_project_by_name():
-    result = words(
-        gcloud_command(
-            f"gcloud projects add-iam-policy-binding {PROJECT} "
-            "--member=user:a@b.c --role=roles/viewer",
-            PROJECT,
-            write=True,
-        )
-    )
-    assert result[3] == PROJECT
-    assert (
-        words(
-            gcloud_command(
-                f"gcloud pubsub topics describe projects/{PROJECT}/topics/t",
-                PROJECT,
-                write=False,
-            )
-        )[4]
-        == f"projects/{PROJECT}/topics/t"
-    )
+def test_other_projects_are_left_to_service_account_iam(command, write):
+    result = words(gcloud_command(command, PROJECT, write=write))
+    assert result[: len(words(command))] == words(command)
+    assert result[-1] == f"--project={PROJECT}"
 
 
 @pytest.mark.parametrize(
     "command",
-    [
-        "bq ls demo-prod:dataset",
-        "bq show demo-prod:dataset.table",
-        "bq head --max_rows=5 demo-prod:dataset.table",
-        "bq show example.com:demo-prod:dataset",
-    ],
+    ["bq ls demo-prod:dataset", "bq show example.com:demo-prod:dataset.table"],
 )
-def test_bq_cannot_read_another_project(command):
-    with pytest.raises(PolicyError, match="connected project"):
-        bq_command(command, PROJECT)
-
-
-@pytest.mark.parametrize(
-    "command",
-    [f"bq ls {PROJECT}:dataset", f"bq show {PROJECT}:dataset.table", "bq show ds.t"],
-)
-def test_bq_accepts_the_connected_project_prefix(command):
-    assert words(bq_command(command, PROJECT))[1] == f"--project_id={PROJECT}"
+def test_bq_other_projects_are_left_to_service_account_iam(command):
+    result = words(bq_command(command, PROJECT))
+    assert result[1] == f"--project_id={PROJECT}"
+    assert result[-1] == words(command)[-1]
