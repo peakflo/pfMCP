@@ -19,6 +19,8 @@ from google.oauth2.credentials import Credentials
 from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
 
 from src.servers.bigquery.main import _execute, create_server as bigquery_server
+from src.servers.google_cloud_cli import tools as cloud_cli
+from src.servers.google_cloud_cli.policy import PolicyError
 from src.servers.firestore.main import create_server
 
 
@@ -94,6 +96,38 @@ async def execute(request: web.Request) -> web.Response:
             # Preserve the existing dry run, reference checks and billing cap.
             result = await asyncio.to_thread(_execute, token, tool, args, {project})
             text = json.dumps(result)
+        elif job["service"] == "google-cloud-cli":
+            if tool == "__workflo_tools":
+                return web.json_response(
+                    {
+                        "tools": [
+                            item.model_dump(
+                                mode="json", by_alias=True, exclude_none=True
+                            )
+                            for item in cloud_cli.tool_definitions()
+                        ]
+                    }
+                )
+            if tool == "__workflo_check":
+                verified = await asyncio.to_thread(
+                    cloud_cli.check_access, token, project
+                )
+                return (
+                    web.json_response({"verified": True})
+                    if verified
+                    else access_denied()
+                )
+            try:
+                name, google_args = cloud_cli.build_call(tool, args, project)
+            except PolicyError as error:
+                # Our own rule refused the command. The reason contains no
+                # credential and helps the agent correct the command.
+                text = json.dumps({"rejected": True, "reason": str(error)})
+            else:
+                result = await asyncio.to_thread(
+                    cloud_cli.call_cloudcli, token, name, google_args
+                )
+                text = json.dumps(result)
         elif job["service"] == "google-firestore":
             if (
                 os.getenv("FIRESTORE_EMULATOR_HOST")
