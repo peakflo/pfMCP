@@ -6,6 +6,7 @@ project and reject flags that change identity or credentials. Google IAM on
 the customer's service account still decides what actually runs.
 """
 
+import re
 import shlex
 
 # Read verbs. The verb is the last word of the gcloud command path.
@@ -59,6 +60,9 @@ BLOCKED_PREFIXES = (
     ("container", "clusters", "get-credentials"),
     ("iam", "service-accounts"),
     ("logging", "tail"),
+    # Organization and folder commands act outside the connected project.
+    ("organizations",),
+    ("resource-manager",),
     ("run", "services", "proxy"),
     ("secrets", "versions", "access"),
     ("sql", "connect"),
@@ -74,7 +78,9 @@ BLOCKED_FLAGS = frozenset(
         "--configuration",
         "--credential-file-override",
         "--flags-file",
+        "--folder",
         "--impersonate-service-account",
+        "--organization",
         "--project",
     }
 )
@@ -220,6 +226,18 @@ def _starts_with(path: list[str], prefix: tuple) -> bool:
     return tuple(path[: len(prefix)]) == prefix
 
 
+# A full resource name such as projects/other/topics/t, anywhere in an
+# argument or flag value. --project pins only the default project.
+_PROJECT_REFERENCE = re.compile(r"(?<![A-Za-z0-9_-])projects/([^/\s\"'=,]+)")
+
+
+def _check_project_references(tokens: list[str], project: str) -> None:
+    for token in tokens:
+        for name in _PROJECT_REFERENCE.findall(token):
+            if name != project:
+                raise PolicyError("Only the connected project can be used.")
+
+
 def gcloud_command(command: object, project: str, *, write: bool) -> str:
     """Validate a gcloud command and return it pinned to `project`."""
     tokens = _split(command, "gcloud")
@@ -234,6 +252,11 @@ def gcloud_command(command: object, project: str, *, write: bool) -> str:
         if _starts_with(path, prefix):
             raise PolicyError(f"`gcloud {' '.join(prefix)}` is not allowed.")
     _check_flags(tokens, BLOCKED_FLAGS)
+    _check_project_references(tokens, project)
+    # `gcloud projects <verb> ID` names its target positionally, so the
+    # appended --project flag would not pin it.
+    if path[0] == "projects" and len(path) > 2 and path[2] != project:
+        raise PolicyError("Only the connected project can be used.")
     if not write:
         if path[0] not in READ_GROUPS:
             raise PolicyError(f"`gcloud {path[0]}` is not offered for reads.")
@@ -256,8 +279,6 @@ def gcloud_command(command: object, project: str, *, write: bool) -> str:
             for i, word in enumerate(group)
         ):
             raise PolicyError("This command changes resources. Use gcloud_run.")
-        if path[0] == "projects" and len(path) > 2 and path[2] != project:
-            raise PolicyError("Only the connected project can be read.")
         if verb == "read":
             tokens = _limit(tokens)
     if not any(_flag_name(token) == "--format" for token in tokens):
@@ -295,6 +316,13 @@ def bq_command(command: object, project: str) -> str:
     name = tokens[index]
     if name not in BQ_READ_COMMANDS:
         raise PolicyError("Only bq ls, show, head and query --dry_run are read-only.")
+    if name != "query":
+        # References are [project:]dataset[.table]; --project_id only sets
+        # the default, so an explicit project prefix must be the bound one.
+        for token in tokens[index + 1 :]:
+            if not token.startswith("-") and ":" in token:
+                if token.rsplit(":", 1)[0] != project:
+                    raise PolicyError("Only the connected project can be used.")
     if name == "query":
         dry = [t for t in tokens if _flag_name(t) in ("--dry_run", "--nodry_run")]
         if dry != ["--dry_run"] and dry != ["--dry_run=true"]:
