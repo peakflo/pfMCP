@@ -208,6 +208,16 @@ When implementing tools for a server, please follow these guidelines:
    4. Make sure the output schema example is similar to actual output responses by tool and description should be relevant enough to the example.
    ```
 
+#### Read-only, write and destructive tools
+
+Every tool must say whether it changes data. Add each new tool name to its server in [`src/utils/tool_annotations.json`](src/utils/tool_annotations.json) under one class:
+
+- `read` — reads data only (`readOnlyHint: true`).
+- `write` — additive only: creates a record, adds an attachment, comment, row or member, or sends a new message (`destructiveHint: false`).
+- `destructive` — changes or removes something that exists (update, overwrite, delete, archive, cancel, move, merge, status change, approve), records or confirms a payment, or runs SQL that may modify data (`destructiveHint: true`).
+
+The shared `Server` in `src/utils/mcp_compat.py` sets these MCP annotations on `tools/list`. A tool may set its own `annotations=ToolAnnotations(...)` instead. `tests/utils/test_tool_annotations.py` fails while a tool is unclassified. Clients such as the workflow builder use `destructiveHint` to let users turn destructive tools off.
+
 ### Resources
 
 Resources in pfMCP follow a consistent URI format:

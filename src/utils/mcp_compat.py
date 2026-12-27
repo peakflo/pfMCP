@@ -44,6 +44,7 @@ from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.types.version import LATEST_HANDSHAKE_VERSION
 
 from src.auth.credential_errors import translate_exception
+from src.utils.tool_annotations import apply_tool_annotations
 
 __all__ = ["NotificationOptions", "ReadResourceContents", "Server"]
 
@@ -97,6 +98,10 @@ class Server(_LowLevelServer[Any]):
         self._pf_list_tools: Callable[[], Awaitable[list[types.Tool]]] | None = None
 
     # ------------------------------------------------------------------ tools
+    def _prepare_tools(self, tools: list[types.Tool]) -> None:
+        drop_invalid_output_schemas(self.name, tools)
+        apply_tool_annotations(self.name, tools)
+
     def list_tools(self):
         def decorator(func: Callable[[], Awaitable[list[types.Tool]]]):
             self._pf_list_tools = func
@@ -106,7 +111,7 @@ class Server(_LowLevelServer[Any]):
                 _params: types.PaginatedRequestParams | None,
             ) -> types.ListToolsResult:
                 tools = await func()
-                drop_invalid_output_schemas(self.name, tools)
+                self._prepare_tools(tools)
                 self._pf_tool_cache.clear()
                 for tool in tools:
                     self._pf_tool_cache[tool.name] = tool
@@ -123,7 +128,7 @@ class Server(_LowLevelServer[Any]):
         if tool_name not in self._pf_tool_cache and self._pf_list_tools is not None:
             logger.debug("Tool cache miss for %s, refreshing cache", tool_name)
             tools = await self._pf_list_tools()
-            drop_invalid_output_schemas(self.name, tools)
+            self._prepare_tools(tools)
             self._pf_tool_cache.clear()
             for tool in tools:
                 self._pf_tool_cache[tool.name] = tool
