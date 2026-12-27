@@ -96,3 +96,34 @@ jobs:
             --memory=1Gi --cpu=1 --min-instances=1 --port=8080 \
             --service-account=pf-mcp-runtime@absolute-test-project.iam.gserviceaccount.com \
             --startup-probe=tcpSocket.port=8080,initialDelaySeconds=0,timeoutSeconds=5,periodSeconds=5,failureThreshold=48
+
+  # The private Google worker runs this image as a second container. Refresh
+  # it when this deploy changed code that container loads.
+  refresh_google_worker:
+    name: Refresh the private Google worker
+    needs: deploy_cloud_function
+    runs-on: ubicloud-standard-2
+    permissions:
+      actions: read
+      contents: read
+    env:
+      DEPLOY_WORKFLOW: stage.yml
+      WORKER_REF: main
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether the worker loads changed code
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/google-worker-refresh.sh decide
+
+      - name: Refresh the worker's pfMCP container
+        if: steps.changed.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GOOGLE_WORKER_DISPATCH_TOKEN }}
+        run: bash .github/scripts/google-worker-refresh.sh dispatch

@@ -133,3 +133,35 @@ jobs:
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" --memory=1Gi \
             --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
             --service-account=pf-mcp-runtime@workflo-prod.iam.gserviceaccount.com
+
+  # The private Google worker runs this image as a second container. Refresh
+  # it when this deploy changed code that container loads.
+  refresh_google_worker:
+    name: Refresh the private Google worker
+    needs: deploy_cloud_function
+    if: github.event_name != 'workflow_dispatch' || !inputs.validate_only
+    runs-on: ubicloud-standard-2
+    permissions:
+      actions: read
+      contents: read
+    env:
+      DEPLOY_WORKFLOW: production.yml
+      WORKER_REF: production
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4.1.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether the worker loads changed code
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/google-worker-refresh.sh decide
+
+      - name: Refresh the worker's pfMCP container
+        if: steps.changed.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GOOGLE_WORKER_DISPATCH_TOKEN }}
+        run: bash .github/scripts/google-worker-refresh.sh dispatch
