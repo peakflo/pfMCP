@@ -36,7 +36,10 @@ async def test_uses_private_service_origin_and_token(monkeypatch):
             "sourceSystem": "netsuite",
             "purpose": "pfmcp:execute_suiteql",
         },
-        headers={"Authorization": "Bearer id-token"},
+        headers={
+            "Authorization": "Bearer id-token",
+            "X-Serverless-Authorization": "Bearer id-token",
+        },
         timeout=10.0,
     )
     assert result == {"credentials": {}}

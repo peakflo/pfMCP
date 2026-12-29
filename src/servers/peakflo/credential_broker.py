@@ -59,7 +59,12 @@ class PeakfloCredentialBrokerClient:
             response = await client.post(
                 url,
                 json=payload,
-                headers={"Authorization": f"Bearer {token}"},
+                # Cloud Run consumes the serverless header; preserve the signed token
+                # in Authorization for the broker's independent subject check.
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "X-Serverless-Authorization": f"Bearer {token}",
+                },
                 timeout=10.0,
             )
 
