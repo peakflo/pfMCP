@@ -322,8 +322,15 @@ async def test_catalog_lists_read_tools_as_read_only():
     status, body = await call("__workflo_tools", {})
     assert status == 200
     tools = {tool["name"]: tool for tool in body["tools"]}
-    assert set(tools) == {"gcloud_read", "bq_read", "gcloud_run"}
+    assert set(tools) == {"gcloud_read", "bq_read", "gcs_read_object", "gcloud_run"}
     assert tools["gcloud_read"]["annotations"]["readOnlyHint"] is True
+    assert tools["gcs_read_object"]["annotations"] == {
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    assert tools["gcs_read_object"]["inputSchema"]["required"] == ["bucket", "object"]
     assert tools["bq_read"]["annotations"]["readOnlyHint"] is True
     assert tools["gcloud_run"]["annotations"]["destructiveHint"] is True
 

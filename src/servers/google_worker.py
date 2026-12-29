@@ -20,6 +20,7 @@ from mcp.types import CallToolRequest, CallToolRequestParams, ListToolsRequest
 
 from src.servers.bigquery.main import _execute, create_server as bigquery_server
 from src.servers.google_cloud_cli import tools as cloud_cli
+from src.servers.google_cloud_cli import storage as cloud_storage
 from src.servers.google_cloud_cli.policy import PolicyError
 from src.servers.firestore.main import create_server
 
@@ -116,6 +117,38 @@ async def execute(request: web.Request) -> web.Response:
                     web.json_response({"verified": True})
                     if verified
                     else access_denied()
+                )
+            if tool == "gcs_read_object":
+                # Content may be a file (PDF, image), so it is not forced
+                # into one text part like the command tools below.
+                try:
+                    content = await asyncio.to_thread(
+                        cloud_storage.read_object, token, args
+                    )
+                except cloud_storage.StorageRefused as error:
+                    content = [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                {"rejected": True, "reason": str(error)}
+                            ),
+                        }
+                    ]
+                return web.json_response(
+                    {
+                        "isError": False,
+                        "content": [
+                            (
+                                {
+                                    **item,
+                                    "text": item["text"].replace(token, "[REDACTED]"),
+                                }
+                                if item["type"] == "text"
+                                else item
+                            )
+                            for item in content
+                        ],
+                    }
                 )
             try:
                 name, google_args = cloud_cli.build_call(tool, args, project)

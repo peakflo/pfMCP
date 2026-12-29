@@ -11,6 +11,10 @@ import requests
 from mcp.types import Tool, ToolAnnotations
 
 from src.servers.google_cloud_cli.policy import bq_command, gcloud_command
+from src.servers.google_cloud_cli.storage import (
+    GoogleAccessDenied,
+    tool_definition as gcs_definition,
+)
 
 CLOUDCLI_URL = "https://cloudcli.googleapis.com/mcp"
 PROTOCOL_VERSION = "2025-06-18"
@@ -19,7 +23,7 @@ TIMEOUT_SECONDS = 50
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 MAX_STREAM_CHARS = 200_000
 
-READ_TOOLS = ("gcloud_read", "bq_read")
+READ_TOOLS = ("gcloud_read", "bq_read", "gcs_read_object")
 WRITE_TOOLS = ("gcloud_run",)
 
 _command = {
@@ -73,6 +77,7 @@ def tool_definitions() -> list[Tool]:
                 openWorldHint=False,
             ),
         ),
+        gcs_definition(),
         Tool(
             name="gcloud_run",
             description=(
@@ -95,10 +100,6 @@ def tool_definitions() -> list[Tool]:
             ),
         ),
     ]
-
-
-class GoogleAccessDenied(Exception):
-    """Google rejected the credential or the caller lacks MCP access."""
 
 
 def build_call(tool: str, arguments: dict, project: str) -> tuple[str, dict]:
