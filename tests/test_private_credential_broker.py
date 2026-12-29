@@ -5,13 +5,12 @@ import pytest
 
 from servers.peakflo.credential_broker import PeakfloCredentialBrokerClient
 
-BROKER_URL = "https://ap-credential-broker-123.us-central1.run.app"
+BROKER_URL = "https://stage-api.peakflo.co"
 
 
 @pytest.mark.asyncio
-async def test_uses_private_service_origin_and_token(monkeypatch):
-    monkeypatch.setenv("PEAKFLO_CREDENTIAL_BROKER_URL", BROKER_URL)
-    monkeypatch.setenv("PEAKFLO_API_BASE_URL", "https://api.example.com/v1")
+async def test_uses_existing_gateway_origin_and_identity_token(monkeypatch):
+    monkeypatch.setenv("PEAKFLO_API_BASE_URL", BROKER_URL + "/v1")
     response = httpx.Response(200, json={"credentials": {}})
     with (
         patch(
@@ -38,33 +37,38 @@ async def test_uses_private_service_origin_and_token(monkeypatch):
         },
         headers={
             "Authorization": "Bearer id-token",
-            "X-Serverless-Authorization": "Bearer id-token",
         },
         timeout=10.0,
     )
     assert result == {"credentials": {}}
 
 
-def test_missing_private_url_never_uses_public_api(monkeypatch):
-    monkeypatch.delenv("PEAKFLO_CREDENTIAL_BROKER_URL", raising=False)
-    monkeypatch.setenv("PEAKFLO_API_BASE_URL", "https://api.example.com/v1")
+def test_missing_gateway_url_never_uses_legacy_secret(monkeypatch):
+    monkeypatch.delenv("PEAKFLO_API_BASE_URL", raising=False)
     monkeypatch.setenv("PF_MCP_CREDENTIAL_BROKER_SECRET", "legacy")
-    with pytest.raises(ValueError, match="PEAKFLO_CREDENTIAL_BROKER_URL"):
+    with pytest.raises(ValueError, match="PEAKFLO_API_BASE_URL"):
         PeakfloCredentialBrokerClient()
 
 
 @pytest.mark.parametrize(
-    "url", ["https://api.example.com", BROKER_URL + "/v1", "http://broker.run.app"]
+    "url",
+    [
+        "https://api.example.com/v1",
+        "https://stage-api.peakflo.co/other",
+        "http://stage-api.peakflo.co/v1",
+        "https://stage-api.peakflo.co/v1?token=fixture",
+        "https://broker.run.app/v1",
+    ],
 )
-def test_broker_requires_a_cloud_run_https_origin(monkeypatch, url):
-    monkeypatch.setenv("PEAKFLO_CREDENTIAL_BROKER_URL", url)
-    with pytest.raises(ValueError, match="Cloud Run"):
+def test_broker_requires_a_trusted_gateway_base(monkeypatch, url):
+    monkeypatch.setenv("PEAKFLO_API_BASE_URL", url)
+    with pytest.raises(ValueError, match="gateway"):
         PeakfloCredentialBrokerClient()
 
 
 @pytest.mark.asyncio
 async def test_failure_has_no_public_fallback_or_response_body(monkeypatch):
-    monkeypatch.setenv("PEAKFLO_CREDENTIAL_BROKER_URL", BROKER_URL)
+    monkeypatch.setenv("PEAKFLO_API_BASE_URL", BROKER_URL + "/v1")
     response = httpx.Response(401, text="credential-material")
     with (
         patch(

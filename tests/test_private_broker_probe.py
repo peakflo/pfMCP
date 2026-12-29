@@ -56,7 +56,7 @@ async def test_success_reports_no_credentials():
             },
         ),
         patch.dict(
-            "os.environ", {"PEAKFLO_CREDENTIAL_BROKER_URL": "https://broker.run.app"}
+            "os.environ", {"PEAKFLO_API_BASE_URL": "https://stage-api.peakflo.co/v1"}
         ),
     ):
         result = await probe.run("resolve", "expected@example.com", "fixture", "xero")
@@ -93,7 +93,7 @@ async def test_denial_modes_do_not_dump_bodies(mode, status):
             "httpx.AsyncClient.post", new_callable=AsyncMock, return_value=response
         ) as post,
         patch.dict(
-            "os.environ", {"PEAKFLO_CREDENTIAL_BROKER_URL": "https://broker.run.app"}
+            "os.environ", {"PEAKFLO_API_BASE_URL": "https://stage-api.peakflo.co/v1"}
         ),
     ):
         result = await probe.run(mode, "expected@example.com", None, None)
@@ -105,12 +105,11 @@ async def test_denial_modes_do_not_dump_bodies(mode, status):
         token.assert_called_once_with(
             "https://wrong-audience.run.app"
             if mode == "wrong-audience"
-            else "https://broker.run.app"
+            else "https://stage-api.peakflo.co"
         )
-        assert (
-            post.call_args.kwargs["headers"]["X-Serverless-Authorization"]
-            == "Bearer sensitive-token-fixture"
-        )
+        assert post.call_args.kwargs["headers"] == {
+            "Authorization": "Bearer sensitive-token-fixture"
+        }
     assert "sensitive" not in str(result)
 
 

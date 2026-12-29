@@ -2,7 +2,6 @@ import asyncio
 import logging
 import os
 from typing import Any, Dict
-from urllib.parse import urlsplit
 
 import httpx
 from google.auth.compute_engine import IDTokenCredentials
@@ -21,25 +20,15 @@ def _fetch_identity_token(audience: str) -> str:
 
 
 class PeakfloCredentialBrokerClient:
-    """Resolve provider credentials over the private Cloud Run service."""
+    """Resolve provider credentials through the existing AP API Gateway."""
 
     def __init__(self):
-        origin = os.environ.get("PEAKFLO_CREDENTIAL_BROKER_URL", "").rstrip("/")
-        if not origin:
-            raise ValueError("PEAKFLO_CREDENTIAL_BROKER_URL is required")
-
-        parsed = urlsplit(origin)
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or not parsed.hostname.endswith(".run.app")
-            or origin != f"https://{parsed.hostname}"
-        ):
-            raise ValueError(
-                "PEAKFLO_CREDENTIAL_BROKER_URL must be a Cloud Run HTTPS origin"
-            )
-
-        self.audience = origin
+        base = os.environ.get("PEAKFLO_API_BASE_URL", "").rstrip("/")
+        if not base:
+            raise ValueError("PEAKFLO_API_BASE_URL is required")
+        if base not in ("https://stage-api.peakflo.co/v1", "https://api.peakflo.co/v1"):
+            raise ValueError("PEAKFLO_API_BASE_URL must be a trusted AP gateway base")
+        self.audience = base.removesuffix("/v1")
 
     async def resolve_system_of_record_credentials(
         self,
@@ -59,12 +48,7 @@ class PeakfloCredentialBrokerClient:
             response = await client.post(
                 url,
                 json=payload,
-                # Cloud Run consumes the serverless header; preserve the signed token
-                # in Authorization for the broker's independent subject check.
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "X-Serverless-Authorization": f"Bearer {token}",
-                },
+                headers={"Authorization": f"Bearer {token}"},
                 timeout=10.0,
             )
 

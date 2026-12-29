@@ -41,7 +41,6 @@ jobs:
           PEAKFLO_API_BASE_URL: https://stage-api.peakflo.co/v1
           PEAKFLO_BILLING_API_BASE_URL: https://stage-billing-api.peakflo.co/v1
           PEAKFLO_STORAGE_BUCKET: peakflo.appspot.com
-          PEAKFLO_CREDENTIAL_BROKER_URL: ${{ vars.INT_PEAKFLO_CREDENTIAL_BROKER_URL }}
           GCS_BUCKET_NAME: ${{ vars.INT_GCS_BUCKET_NAME }}
           GMAIL_PUBSUB_TOPIC: ${{ vars.INT_GMAIL_PUBSUB_TOPIC }}
           OUTLOOK_WEBHOOK_URL: ${{ vars.INT_OUTLOOK_WEBHOOK_URL }}
@@ -52,11 +51,7 @@ jobs:
           import os
           from pathlib import Path
 
-          if not os.environ["PEAKFLO_CREDENTIAL_BROKER_URL"]:
-              raise SystemExit("Configure the private credential broker URL before deploying pf-mcp")
-
           keys = (
-              "PEAKFLO_CREDENTIAL_BROKER_URL",
               "NANGO_HOST",
               "PEAKFLO_API_BASE_URL", "PEAKFLO_BILLING_API_BASE_URL", "PEAKFLO_STORAGE_BUCKET",
               "GCS_BUCKET_NAME", "GMAIL_PUBSUB_TOPIC", "OUTLOOK_WEBHOOK_URL", "PEAKFLO_AI_SLACK_BOT_USER_ID",
@@ -97,8 +92,7 @@ jobs:
           # Keep the TCP startup probe so cold instances can serve as soon as the port is ready.
           gcloud run deploy pf-mcp --project=absolute-test-project --region=us-central1 \
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" \
-            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest \
-            --remove-secrets=PF_MCP_CREDENTIAL_BROKER_SECRET \
+            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
             --memory=1Gi --cpu=1 --min-instances=1 --port=8080 \
             --service-account=pf-mcp-runtime@absolute-test-project.iam.gserviceaccount.com \
             --startup-probe=tcpSocket.port=8080,initialDelaySeconds=0,timeoutSeconds=5,periodSeconds=5,failureThreshold=48

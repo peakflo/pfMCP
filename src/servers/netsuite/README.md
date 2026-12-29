@@ -41,8 +41,8 @@ MCP server** when a Peakflo tenant is connected to NetSuite (`sourceSystem =
    with `sourceSystem: "netsuite"`) and injects them into this server via a
    `credential_resolver` — so agents never see the raw credentials.
 
-The pfMCP deployment sets its private broker origin with
-`PEAKFLO_CREDENTIAL_BROKER_URL` and invokes it with a Google ID token for its
+The pfMCP deployment uses its existing canonical `/v1` AP base in
+`PEAKFLO_API_BASE_URL`, and invokes the credential route with a Google ID token for its
 runtime service account. Peakflo owns credential storage and refresh. The
 NetSuite environment variables below are only for running this server standalone.
 
@@ -315,3 +315,7 @@ Contributions are welcome! Please ensure:
 - New tools follow the existing pattern
 - Tests are added for new functionality
 - Documentation is updated accordingly
+
+## Gateway identity rollout
+
+Credential resolution uses a metadata-issued Google ID token for the configured canonical AP gateway origin, not the legacy shared secret. Merge to main deploys staging immediately: first verify that the staging AP backend accepts this identity in its explicit migration state. Production promotion requires equivalent production acceptance with its own identity. No dedicated broker service is required, and this PR does not remove secret bindings. The server Gateway cutover document defines the final JWT + oidc-only activation and rollback order.

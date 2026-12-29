@@ -33,7 +33,7 @@ async def run(mode, expected_identity, tenant, source):
         if not tenant or source not in ("xero", "netsuite"):
             raise ValueError("An authorized fixture is required")
         result = await broker.resolve_system_of_record_credentials(
-            tenant, source, "private-staging-validation"
+            tenant, source, "gateway-staging-validation"
         )
         valid = result.get("sourceSystem") == source
         if source == "xero":
@@ -59,7 +59,6 @@ async def run(mode, expected_identity, tenant, source):
         token = await asyncio.to_thread(_fetch_identity_token, audience)
         headers = {
             "Authorization": f"Bearer {token}",
-            "X-Serverless-Authorization": f"Bearer {token}",
         }
     path = (
         "/unknown-probe-path"
