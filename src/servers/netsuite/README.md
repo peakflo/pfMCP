@@ -41,8 +41,10 @@ MCP server** when a Peakflo tenant is connected to NetSuite (`sourceSystem =
    with `sourceSystem: "netsuite"`) and injects them into this server via a
    `credential_resolver` — so agents never see the raw credentials.
 
-No env-var setup is needed for this path; Peakflo owns credential storage and
-refresh. The env-var setup below is only for running this server standalone.
+The pfMCP deployment sets its private broker origin with
+`PEAKFLO_CREDENTIAL_BROKER_URL` and invokes it with a Google ID token for its
+runtime service account. Peakflo owns credential storage and refresh. The
+NetSuite environment variables below are only for running this server standalone.
 
 ## Prerequisites
 

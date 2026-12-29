@@ -48,6 +48,7 @@ jobs:
         env:
           NANGO_HOST: ${{ vars.PROD_NANGO_HOST || 'https://api.nango.dev' }}
           PEAKFLO_BILLING_API_BASE_URL: ${{ secrets.PROD_BILLING_ADDRESS }}
+          PEAKFLO_CREDENTIAL_BROKER_URL: ${{ vars.PROD_PEAKFLO_CREDENTIAL_BROKER_URL }}
           GCS_BUCKET_NAME: ${{ vars.PROD_GCS_BUCKET_NAME }}
           GMAIL_PUBSUB_TOPIC: ${{ vars.PROD_GMAIL_PUBSUB_TOPIC }}
           OUTLOOK_WEBHOOK_URL: ${{ vars.PROD_OUTLOOK_WEBHOOK_URL }}
@@ -58,7 +59,11 @@ jobs:
           import os
           from pathlib import Path
 
+          if not os.environ["PEAKFLO_CREDENTIAL_BROKER_URL"]:
+              raise SystemExit("Configure the private credential broker URL before deploying pf-mcp")
+
           keys = (
+              "PEAKFLO_CREDENTIAL_BROKER_URL",
               "NANGO_HOST", "PEAKFLO_BILLING_API_BASE_URL", "GCS_BUCKET_NAME",
               "GMAIL_PUBSUB_TOPIC", "OUTLOOK_WEBHOOK_URL", "PEAKFLO_AI_SLACK_BOT_USER_ID",
           )
@@ -131,5 +136,6 @@ jobs:
         run: |
           gcloud run deploy pf-mcp --project=workflo-prod --region=us-central1 \
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" --memory=1Gi \
-            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
+            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest \
+            --remove-secrets=PF_MCP_CREDENTIAL_BROKER_SECRET \
             --service-account=pf-mcp-runtime@workflo-prod.iam.gserviceaccount.com
