@@ -9,12 +9,16 @@ caller's service account. This package does not look up credentials.
 |---|---|---|
 | `gcloud_read` | read | Read-only `gcloud` commands. |
 | `bq_read` | read | Read-only `bq` commands. |
-| `gcs_read_object` | read | Read one Cloud Storage object. |
+| `gcs_read_object` | read | Read one Cloud Storage object. Off by default. |
 | `gcloud_run` | write | `gcloud` commands that change resources. |
 
 ## `gcs_read_object`
 
 Arguments: `bucket`, `object`, and optional `generation` (a number).
+
+**Off by default.** Set `GCS_READ_OBJECT_ENABLED=true` in the environment of the
+worker process to turn it on. Without it, the tool is not listed and a call is
+refused (HTTP 400) before any request to Google. Any other value keeps it off.
 
 The tool calls the `read_object` tool of Google's Cloud Storage MCP server
 (`https://storage.googleapis.com/storage/mcp`) with the job's access token.
@@ -41,4 +45,12 @@ The tool calls the `read_object` tool of Google's Cloud Storage MCP server
 - **No bucket allowlist here.** This package does not know which buckets a
   caller may read. The caller that sends the job must check this before it
   sends the job. Use IAM on the service account as a second limit.
+- **Reply check.** The tool checks Google's reply at run time. It expects a
+  `resource` with a base64 `blob` and a `mimeType` (or an `image`, or text). If
+  the shape differs, the caller gets `{"error": "... unexpected format ..."}`
+  and no data. This protects the caller if Google changes the reply.
 - **Timeout.** 50 seconds, like the other tools.
+- **Live test.** `tests/servers/google_worker/test_gcs_read_object_live.py`
+  runs only when `GCS_LIVE_TEST_TOKEN` (an access token) and
+  `GCS_LIVE_TEST_OBJECT` (`bucket/object`) are set. It only reads and never
+  prints the token or the content.

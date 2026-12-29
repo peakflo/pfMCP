@@ -7,7 +7,10 @@ which buckets a caller may use. A caller that needs an allowlist must check it
 before it sends the job.
 """
 
+import base64
+import binascii
 import json
+import os
 import re
 
 import requests
@@ -25,6 +28,14 @@ MAX_TEXT_CHARS = 200_000
 MAX_ERROR_CHARS = 300
 
 READ_TOOLS = ("gcs_read_object",)
+# The tool is off unless the operator of this process turns it on. A deployment
+# that enables it should put its own bucket checks before the job.
+ENABLED_ENV = "GCS_READ_OBJECT_ENABLED"
+
+
+def enabled() -> bool:
+    return os.environ.get(ENABLED_ENV, "").strip().lower() == "true"
+
 
 _BUCKET = re.compile(r"[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]")
 _GENERATION = re.compile(r"[1-9][0-9]{0,24}")
@@ -32,6 +43,10 @@ _GENERATION = re.compile(r"[1-9][0-9]{0,24}")
 # URL syntax. A name with one of them is refused, not rewritten.
 _BAD_OBJECT_CHARS = re.compile(r"[\x00-\x1f\x7f\\?#*\[\]]")
 _BAD_ESCAPE = re.compile(r"%(?![0-9a-fA-F]{2})|%(?:2[eEfF]|5[cC]|25|3[fF]|23)")
+
+
+class UnexpectedReply(ValueError):
+    """Google's reply does not have the shape this tool expects."""
 
 
 class StorageRefused(ValueError):
@@ -135,7 +150,7 @@ def _blob_too_large(value: str) -> bool:
 def _clean(item: object) -> dict:
     """Keep only the fields a model client needs. Drop anything else."""
     if not isinstance(item, dict):
-        raise ValueError("Storage MCP returned unexpected content")
+        raise UnexpectedReply("Storage MCP returned unexpected content")
     kind = item.get("type")
     if kind == "text" and isinstance(item.get("text"), str):
         text = item["text"]
@@ -152,20 +167,26 @@ def _clean(item: object) -> dict:
         }
     resource = item.get("resource")
     if kind == "resource" and isinstance(resource, dict):
+        if not isinstance(resource.get("mimeType"), str) or not resource["mimeType"]:
+            raise UnexpectedReply("Storage MCP returned a resource without mimeType")
         clean = {
             "uri": str(resource.get("uri") or ""),
-            "mimeType": str(resource.get("mimeType") or "application/octet-stream"),
+            "mimeType": resource["mimeType"],
         }
         if isinstance(resource.get("blob"), str):
             if _blob_too_large(resource["blob"]):
                 raise ValueError("Storage MCP returned too much data")
+            try:
+                base64.b64decode(resource["blob"], validate=True)
+            except (binascii.Error, ValueError) as error:
+                raise UnexpectedReply("Storage MCP returned a bad blob") from error
             clean["blob"] = resource["blob"]
         elif isinstance(resource.get("text"), str):
             clean["text"] = resource["text"][:MAX_TEXT_CHARS]
         else:
-            raise ValueError("Storage MCP returned unexpected content")
+            raise UnexpectedReply("Storage MCP returned unexpected content")
         return {"type": "resource", "resource": clean}
-    raise ValueError("Storage MCP returned unexpected content")
+    raise UnexpectedReply("Storage MCP returned unexpected content")
 
 
 def _tool_error(text: str) -> dict:
@@ -175,6 +196,13 @@ def _tool_error(text: str) -> dict:
     else:
         reason = text[:MAX_ERROR_CHARS]
     return {"type": "text", "text": json.dumps({"error": reason})}
+
+
+UNEXPECTED_REPLY_MESSAGE = (
+    "Google's Cloud Storage MCP server returned a reply in an unexpected "
+    "format. Expected a resource with a base64 blob and a mimeType, an image, "
+    "or text. Report this problem to the operator of this server."
+)
 
 
 class GoogleAccessDenied(Exception):
@@ -215,10 +243,10 @@ def read_object(token: str, arguments: dict) -> list[dict]:
         )
     result = message.get("result")
     if "error" in message or not isinstance(result, dict):
-        raise ValueError("Storage MCP returned an error")
+        raise UnexpectedReply("Storage MCP returned an error")
     content = result.get("content")
     if not isinstance(content, list) or not content:
-        raise ValueError("Storage MCP returned no output")
+        raise UnexpectedReply("Storage MCP returned no output")
     if result.get("isError"):
         first = content[0] if isinstance(content[0], dict) else {}
         return [_tool_error(str(first.get("text") or ""))]

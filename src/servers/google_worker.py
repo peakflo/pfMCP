@@ -118,6 +118,9 @@ async def execute(request: web.Request) -> web.Response:
                     if verified
                     else access_denied()
                 )
+            if tool == "gcs_read_object" and not cloud_storage.enabled():
+                # Off unless the operator of this process turns it on.
+                raise ValueError()
             if tool == "gcs_read_object":
                 # Content may be a file (PDF, image), so it is not forced
                 # into one text part like the command tools below.
@@ -125,6 +128,15 @@ async def execute(request: web.Request) -> web.Response:
                     content = await asyncio.to_thread(
                         cloud_storage.read_object, token, args
                     )
+                except cloud_storage.UnexpectedReply:
+                    content = [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                {"error": cloud_storage.UNEXPECTED_REPLY_MESSAGE}
+                            ),
+                        }
+                    ]
                 except cloud_storage.StorageRefused as error:
                     content = [
                         {

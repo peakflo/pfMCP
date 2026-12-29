@@ -10,6 +10,12 @@ from aiohttp.test_utils import TestClient, TestServer
 from src.servers.google_cloud_cli import storage
 from src.servers.google_worker import create_app
 
+
+@pytest.fixture(autouse=True)
+def enabled(monkeypatch):
+    monkeypatch.setenv("GCS_READ_OBJECT_ENABLED", "true")
+
+
 PDF = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
 URI = "gs://invoices/2025/a b.pdf#1750392438057004"
 
@@ -184,11 +190,12 @@ async def test_google_http_failures_return_the_generic_error(code):
     assert "Check the Google tool arguments" in body["error"]
 
 
-async def test_unknown_content_type_from_google_is_refused():
+async def test_unknown_content_type_from_google_gives_a_clear_error():
     with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
         post.return_value = google_reply(body=rpc([{"type": "audio", "data": "aGk="}]))
-        status, _ = await call(ARGS)
-    assert status == 400
+        status, body = await call(ARGS)
+    assert status == 200
+    assert "unexpected format" in json.loads(body["content"][0]["text"])["error"]
 
 
 @pytest.mark.parametrize(
@@ -249,3 +256,59 @@ def test_the_tool_is_a_read_tool():
 
     assert "gcs_read_object" in tools.READ_TOOLS
     assert "gcs_read_object" not in tools.WRITE_TOOLS
+
+
+async def test_tool_is_off_by_default_and_calls_are_refused(monkeypatch):
+    monkeypatch.delenv("GCS_READ_OBJECT_ENABLED", raising=False)
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        status, body = await call(ARGS)
+    post.assert_not_called()
+    assert status == 400
+    assert "content" not in body
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        # A resource without a mimeType
+        [{"type": "resource", "resource": {"uri": URI, "blob": "aGk="}}],
+        # A blob that is not base64
+        [
+            {
+                "type": "resource",
+                "resource": {"uri": URI, "mimeType": "application/pdf", "blob": "%%%"},
+            }
+        ],
+        # A resource with neither blob nor text
+        [{"type": "resource", "resource": {"uri": URI, "mimeType": "x/y"}}],
+        # Content that is not a list of objects
+        ["text"],
+        # An image without data
+        [{"type": "image", "mimeType": "image/png"}],
+    ],
+)
+async def test_unexpected_reply_shape_gives_a_clear_error(content):
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(body=rpc(content))
+        status, body = await call(ARGS)
+    assert status == 200
+    output = json.loads(body["content"][0]["text"])
+    assert "unexpected format" in output["error"]
+    assert "blob" in output["error"] and "mimeType" in output["error"]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"jsonrpc": "2.0", "id": 1, "result": "nope"},
+        {"jsonrpc": "2.0", "id": 1, "result": {"content": "nope"}},
+        {"jsonrpc": "2.0", "id": 1, "result": {"content": []}},
+        {"jsonrpc": "2.0", "id": 1, "error": {"code": -1, "message": "x"}},
+    ],
+)
+async def test_unexpected_envelope_gives_a_clear_error(message):
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(body=message)
+        status, body = await call(ARGS)
+    assert status == 200
+    assert "unexpected format" in json.loads(body["content"][0]["text"])["error"]

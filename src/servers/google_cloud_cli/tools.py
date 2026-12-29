@@ -13,6 +13,7 @@ from mcp.types import Tool, ToolAnnotations
 from src.servers.google_cloud_cli.policy import bq_command, gcloud_command
 from src.servers.google_cloud_cli.storage import (
     GoogleAccessDenied,
+    enabled as storage_enabled,
     tool_definition as gcs_definition,
 )
 
@@ -33,6 +34,13 @@ _command = {
 
 
 def tool_definitions() -> list[Tool]:
+    tools = _all_tool_definitions()
+    if storage_enabled():
+        return tools
+    return [tool for tool in tools if tool.name != "gcs_read_object"]
+
+
+def _all_tool_definitions() -> list[Tool]:
     return [
         Tool(
             name="gcloud_read",
