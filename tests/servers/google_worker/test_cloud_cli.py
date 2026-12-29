@@ -318,12 +318,35 @@ async def test_unknown_tool_is_rejected():
     assert status == 400
 
 
-async def test_catalog_lists_read_tools_as_read_only():
+async def test_catalog_hides_gcs_read_object_unless_enabled(monkeypatch):
+    monkeypatch.delenv("GCS_READ_OBJECT_ENABLED", raising=False)
+    status, body = await call("__workflo_tools", {})
+    assert status == 200
+    assert {tool["name"] for tool in body["tools"]} == {
+        "gcloud_read",
+        "bq_read",
+        "gcloud_run",
+    }
+    for value in ("false", "1", "yes", ""):
+        monkeypatch.setenv("GCS_READ_OBJECT_ENABLED", value)
+        _, body = await call("__workflo_tools", {})
+        assert "gcs_read_object" not in {tool["name"] for tool in body["tools"]}
+
+
+async def test_catalog_lists_read_tools_as_read_only(monkeypatch):
+    monkeypatch.setenv("GCS_READ_OBJECT_ENABLED", "true")
     status, body = await call("__workflo_tools", {})
     assert status == 200
     tools = {tool["name"]: tool for tool in body["tools"]}
-    assert set(tools) == {"gcloud_read", "bq_read", "gcloud_run"}
+    assert set(tools) == {"gcloud_read", "bq_read", "gcs_read_object", "gcloud_run"}
     assert tools["gcloud_read"]["annotations"]["readOnlyHint"] is True
+    assert tools["gcs_read_object"]["annotations"] == {
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    assert tools["gcs_read_object"]["inputSchema"]["required"] == ["bucket", "object"]
     assert tools["bq_read"]["annotations"]["readOnlyHint"] is True
     assert tools["gcloud_run"]["annotations"]["destructiveHint"] is True
 
