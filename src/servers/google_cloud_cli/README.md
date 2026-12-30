@@ -36,8 +36,11 @@ The tool calls the `read_object` tool of Google's Cloud Storage MCP server
   - The result has no other fields.
 - **Errors.** A refused request returns `{"rejected": true, "reason": ...}`.
   Google messages such as `No such object` return `{"error": ...}`. An
-  HTTP 401/403, a bad Google reply or a timeout returns the generic HTTP 400
-  of the worker.
+  HTTP error from Google (such as 403) returns `{"error": "Google HTTP 403
+  PERMISSION_DENIED: <Google message>"}` (at most 300 characters, token
+  removed), and writes one stderr line `gcs_read_object google_error
+  status=... reason=... message=...`. A network failure returns `Google request
+  failed: <exception name>`. A bad Google reply gives the generic HTTP 400.
 - **Access.** Google checks IAM on every call. The service account needs
   `roles/mcp.toolUser` on the project and `storage.objects.get` on the
   bucket. The Cloud Storage API must be on in the project. The token scope
