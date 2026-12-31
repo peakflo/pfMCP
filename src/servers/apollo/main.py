@@ -65,7 +65,8 @@ async def get_apollo_credentials(user_id, api_key=None):
     # Get credentials for this user
     credentials_data = auth_client.get_user_credentials("apollo", user_id)
 
-    logger.info(f"Apollo credentials data: {credentials_data}")
+    # Never log the credentials: they hold the user's Apollo API key.
+    logger.info("Apollo credentials found for user: %s", bool(credentials_data))
 
     def handle_missing_credentials():
         error_str = f"Apollo API key not found for user {user_id}."
@@ -922,10 +923,8 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                         if "webhook_url" in arguments:
                             data["webhook_url"] = arguments["webhook_url"]
 
-                    # Log the request details (without sensitive data)
+                    # Log the endpoint only: headers hold the API key, data holds personal data
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -970,7 +969,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
                     logger.info(f"Params: {params}")
 
                     # Make the API request (GET request with query parameters)
@@ -1034,8 +1032,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1107,8 +1103,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.put(url, headers=headers, json=data, timeout=30)
@@ -1161,8 +1155,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1226,8 +1218,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.put(url, headers=headers, json=data, timeout=30)
@@ -1265,7 +1255,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
 
                     # Make the API request
                     response = requests.get(url, headers=headers, timeout=30)
@@ -1318,8 +1307,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1386,8 +1373,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request - PATCH request per API docs
                     response = requests.patch(
@@ -1436,7 +1421,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
                     logger.info(f"Params: {params}")
 
                     # Make the API request
@@ -1477,7 +1461,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
 
                     # Make the API request
                     response = requests.get(url, headers=headers, timeout=30)
@@ -1515,7 +1498,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
 
                     # Make the API request
                     response = requests.get(url, headers=headers)
@@ -1562,7 +1544,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
                     logger.info(f"Params: {params}")
 
                     # Make the API request
@@ -1631,7 +1612,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
                     logger.info(f"Params: {params}")
 
                     # Make the API request
@@ -1705,8 +1685,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1771,8 +1749,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1844,8 +1820,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(
@@ -1925,8 +1899,6 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
 
                     # Log the request details
                     logger.info(f"Making request to {url}")
-                    logger.info(f"Headers: {headers}")
-                    logger.info(f"Data: {data}")
 
                     # Make the API request
                     response = requests.post(

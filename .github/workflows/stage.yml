@@ -3,6 +3,16 @@ name: Cloud functions deploy
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish_secrets:
+        description: Publish non-empty GitHub Secrets into pre-created Secret Manager shells before deploy
+        type: boolean
+        default: false
+      publish_secret_keys:
+        description: 'all or a comma-separated subset of pf-mcp-nango-secret-key,pf-mcp-credential-broker-secret'
+        type: string
+        default: "all"
 
 jobs:
   deploy_cloud_function:
@@ -27,8 +37,6 @@ jobs:
 
       - name: Prepare runtime environment
         env:
-          NANGO_SECRET_KEY: ${{ secrets.INT_NANGO_SECRET_KEY }}
-          PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.INT_PF_MCP_CREDENTIAL_BROKER_SECRET }}
           NANGO_HOST: ${{ vars.INT_NANGO_HOST || 'https://api.nango.dev' }}
           PEAKFLO_API_BASE_URL: https://stage-api.peakflo.co/v1
           PEAKFLO_BILLING_API_BASE_URL: https://stage-billing-api.peakflo.co/v1
@@ -44,7 +52,7 @@ jobs:
           from pathlib import Path
 
           keys = (
-              "NANGO_SECRET_KEY", "PF_MCP_CREDENTIAL_BROKER_SECRET", "NANGO_HOST",
+              "NANGO_HOST",
               "PEAKFLO_API_BASE_URL", "PEAKFLO_BILLING_API_BASE_URL", "PEAKFLO_STORAGE_BUCKET",
               "GCS_BUCKET_NAME", "GMAIL_PUBSUB_TOPIC", "OUTLOOK_WEBHOOK_URL", "PEAKFLO_AI_SLACK_BOT_USER_ID",
           )
@@ -70,11 +78,21 @@ jobs:
           docker build --tag "$IMAGE" .
           docker push "$IMAGE"
 
+      - name: Publish selected secret versions
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_secrets == true
+        env:
+          GCP_PROJECT: absolute-test-project
+          PUBLISH_SECRET_KEYS: ${{ inputs.publish_secret_keys }}
+          NANGO_SECRET_KEY: ${{ secrets.INT_NANGO_SECRET_KEY }}
+          PF_MCP_CREDENTIAL_BROKER_SECRET: ${{ secrets.INT_PF_MCP_CREDENTIAL_BROKER_SECRET }}
+        run: bash .github/scripts/publish-secret-versions.sh
+
       - name: Deploy to GCP
         run: |
           # Keep the TCP startup probe so cold instances can serve as soon as the port is ready.
           gcloud run deploy pf-mcp --project=absolute-test-project --region=us-central1 \
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" \
+            --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
             --memory=1Gi --cpu=1 --min-instances=1 --port=8080 \
             --service-account=pf-mcp-runtime@absolute-test-project.iam.gserviceaccount.com \
             --startup-probe=tcpSocket.port=8080,initialDelaySeconds=0,timeoutSeconds=5,periodSeconds=5,failureThreshold=48
