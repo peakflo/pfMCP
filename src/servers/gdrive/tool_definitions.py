@@ -153,6 +153,7 @@ EXTRA_TOOLS = [
             "mime_type": ID,
         },
         ["file_id", "mime_type"],
+        write=True,
     ),
     tool(
         "extract_file_text",
@@ -162,6 +163,7 @@ EXTRA_TOOLS = [
             **TEXT_PAGE,
         },
         ["file_id"],
+        write=True,
     ),
 ]
 EXTRA_TOOL_NAMES = {tool.name for tool in EXTRA_TOOLS}

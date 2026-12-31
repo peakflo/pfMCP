@@ -232,7 +232,7 @@ def create_server(user_id, api_key=None):
 
         return [
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="search",
                 description="Search the web using Perplexity's API",
                 inputSchema={
@@ -258,7 +258,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="chat",
                 description="Send a message to Perplexity model without forcing web search",
                 inputSchema={

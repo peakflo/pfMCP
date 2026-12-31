@@ -273,7 +273,7 @@ def create_server(user_id: str, api_key: Optional[str] = None):
             ),
             # Lookup
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="lookup_phone_number",
                 description="Lookup phone number intelligence",
                 inputSchema={

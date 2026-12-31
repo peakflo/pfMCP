@@ -254,7 +254,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="check_feature_flag",
                 description="Check if a feature flag is enabled for a user",
                 inputSchema={
@@ -285,7 +285,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_feature_flag_payload",
                 description="Get the payload of a feature flag for a user",
                 inputSchema={
@@ -316,7 +316,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_all_flags",
                 description="Get all feature flags enabled for a user",
                 inputSchema={
@@ -1325,7 +1325,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_trend_insights",
                 description="Get trend insights",
                 inputSchema={

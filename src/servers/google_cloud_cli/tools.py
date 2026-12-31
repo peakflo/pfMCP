@@ -62,7 +62,7 @@ def _all_tool_definitions() -> list[Tool]:
                 readOnlyHint=True,
                 destructiveHint=False,
                 idempotentHint=True,
-                openWorldHint=False,
+                openWorldHint=True,
             ),
         ),
         Tool(
@@ -82,7 +82,7 @@ def _all_tool_definitions() -> list[Tool]:
                 readOnlyHint=True,
                 destructiveHint=False,
                 idempotentHint=True,
-                openWorldHint=False,
+                openWorldHint=True,
             ),
         ),
         gcs_definition(),
@@ -104,7 +104,7 @@ def _all_tool_definitions() -> list[Tool]:
                 readOnlyHint=False,
                 destructiveHint=True,
                 idempotentHint=False,
-                openWorldHint=False,
+                openWorldHint=True,
             ),
         ),
     ]

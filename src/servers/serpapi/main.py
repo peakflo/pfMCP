@@ -99,7 +99,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="serpapi_search",
                 description="Search Google using SerpAPI",
                 inputSchema={

@@ -80,7 +80,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="list_channel_videos",
                 description="List videos for a channel",
                 inputSchema={
@@ -100,7 +100,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="search_videos",
                 description="Search videos across YouTube",
                 inputSchema={

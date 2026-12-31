@@ -463,7 +463,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="map_website",
                 description="Map all URLs on a website",
                 inputSchema={

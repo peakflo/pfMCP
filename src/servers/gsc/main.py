@@ -121,7 +121,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="query_search_analytics",
                 description="Query search analytics data (clicks, impressions, CTR, position, queries) for a site, optionally filtered by page URL",
                 inputSchema={
@@ -176,7 +176,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="inspect_url",
                 description="Request URL inspection data for a specific URL in a site property. Returns indexing status, crawl info, and mobile usability.",
                 inputSchema={

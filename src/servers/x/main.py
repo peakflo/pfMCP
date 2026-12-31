@@ -76,7 +76,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="search_recent_tweet",
                 description="Search for recent tweets (last 7 days) matching a query",
                 inputSchema={
@@ -153,7 +153,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_user_profile",
                 description="Get an X user's profile information",
                 inputSchema={
@@ -168,7 +168,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_user_posts",
                 description="Get a user's posts (tweets created by the user)",
                 inputSchema={
@@ -220,7 +220,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_user_home_timeline",
                 description="Get a user's home timeline (tweets from users they follow)",
                 inputSchema={
@@ -272,7 +272,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_user_mentions",
                 description="Get tweets that mention a specific user",
                 inputSchema={
@@ -324,7 +324,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_tweet_by_id",
                 description="Look up a specific tweet by its ID",
                 inputSchema={

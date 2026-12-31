@@ -665,7 +665,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="export_unsubscribes",
                 description="Download a CSV file containing all unsubscribed email addresses from Lemlist.",
                 inputSchema={"type": "object", "properties": {}, "required": []},

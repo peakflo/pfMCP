@@ -129,7 +129,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="run_report",
                 description="Run a custom GA4 report with configurable dimensions and metrics, with optional page path filter. Use this for sessions, users, engagement rate, traffic sources, etc.",
                 inputSchema={
@@ -170,7 +170,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="get_realtime_report",
                 description="Get real-time analytics data for a GA4 property (active users, page views, etc.)",
                 inputSchema={

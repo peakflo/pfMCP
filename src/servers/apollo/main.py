@@ -295,7 +295,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 # },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="enrich_organization",
                 description="Enrich data for a company using Apollo's Organization Enrichment API",
                 inputSchema={

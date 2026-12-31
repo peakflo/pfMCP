@@ -445,7 +445,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="read_file",
                 description="Get Drive file contents by ID. Exports Docs as Markdown, Sheets as CSV and Slides as text. Binary files return an embedded base64 resource; no PDF/Office text extraction or OCR. Maximum 10 MiB.",
                 inputSchema={

@@ -49,7 +49,7 @@ def create_server(user_id, api_key=None):
         return [
             # Core API Tools
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="domain_search",
                 description="Search all email addresses for a given domain.",
                 inputSchema={
@@ -69,7 +69,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="email_finder",
                 description="Find a specific email address using domain and name and full name.",
                 inputSchema={
@@ -92,7 +92,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="email_verifier",
                 description="Check the deliverability of a given email address.",
                 inputSchema={
@@ -122,7 +122,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="email_enrichment",
                 description="Get detailed information about an email address.",
                 inputSchema={
@@ -137,7 +137,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
-                annotations=tool_annotations("read_only"),
+                annotations=tool_annotations("additive"),
                 name="company_enrichment",
                 description="Get detailed information about a company.",
                 inputSchema={
