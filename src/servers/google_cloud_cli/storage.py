@@ -205,8 +205,50 @@ UNEXPECTED_REPLY_MESSAGE = (
 )
 
 
-class GoogleAccessDenied(Exception):
-    """Google rejected the credential or the caller lacks MCP access."""
+MAX_ERROR_BODY_BYTES = 4096
+
+
+class GoogleHttpError(Exception):
+    """Google answered with an HTTP error. Fields are safe to show."""
+
+    def __init__(self, status: int = 0, reason: str = "", message: str = ""):
+        super().__init__(f"Google HTTP {status}")
+        self.status = status
+        self.reason = reason
+        self.message = message
+
+    def text(self) -> str:
+        head = f"Google HTTP {self.status}"
+        if self.reason:
+            head += f" {self.reason}"
+        return f"{head}: {self.message}" if self.message else head
+
+
+class GoogleAccessDenied(GoogleHttpError):
+    """Google rejected the credential or the caller lacks MCP access (401/403)."""
+
+
+def _error_fields(response: requests.Response, token: str) -> tuple[str, str]:
+    """Read at most 4 KB of an error body. Return (reason, message)."""
+    raw = b""
+    try:
+        for chunk in response.iter_content(1024):
+            raw += chunk
+            if len(raw) >= MAX_ERROR_BODY_BYTES:
+                break
+        message = json.loads(raw[:MAX_ERROR_BODY_BYTES].decode("utf-8", "replace"))
+    except (ValueError, requests.RequestException):
+        return "", ""
+    error = message.get("error") if isinstance(message, dict) else None
+    if not isinstance(error, dict):
+        return "", ""
+    reason = error.get("status")
+    text = error.get("message")
+    reason = reason if isinstance(reason, str) else ""
+    text = text if isinstance(text, str) else ""
+    if token:
+        text = text.replace(token, "[REDACTED]")
+    return reason[:60], text.replace("\n", " ")[:MAX_ERROR_CHARS]
 
 
 def read_object(token: str, arguments: dict) -> list[dict]:
@@ -234,10 +276,14 @@ def read_object(token: str, arguments: dict) -> list[dict]:
         stream=True,
     )
     with response:
-        if response.status_code in (401, 403):
-            raise GoogleAccessDenied()
         if response.status_code != 200:
-            raise ValueError(f"Storage MCP returned HTTP {response.status_code}")
+            reason, text = _error_fields(response, token)
+            error = (
+                GoogleAccessDenied
+                if response.status_code in (401, 403)
+                else GoogleHttpError
+            )
+            raise error(response.status_code, reason, text)
         message = _message(
             _read_body(response), response.headers.get("Content-Type", "")
         )

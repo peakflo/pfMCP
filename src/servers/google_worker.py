@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import re
+import sys
 
 import requests
 from aiohttp import web
@@ -128,6 +129,25 @@ async def execute(request: web.Request) -> web.Response:
                     content = await asyncio.to_thread(
                         cloud_storage.read_object, token, args
                     )
+                except (
+                    cloud_storage.GoogleHttpError,
+                    requests.RequestException,
+                ) as error:
+                    # Show Google's own reason. It holds no token: the
+                    # helper redacts it. Log one line without arguments.
+                    if isinstance(error, cloud_storage.GoogleHttpError):
+                        status, reason, text = error.status, error.reason, error.text()
+                        detail = error.message
+                    else:
+                        status, reason = 0, type(error).__name__
+                        text = f"Google request failed: {reason}"
+                        detail = ""
+                    line = (
+                        f"gcs_read_object google_error status={status} "
+                        f"reason={reason} message={detail}"
+                    ).replace(token, "[REDACTED]")
+                    print(" ".join(line.split()), file=sys.stderr, flush=True)
+                    content = [{"type": "text", "text": json.dumps({"error": text})}]
                 except cloud_storage.UnexpectedReply:
                     content = [
                         {
