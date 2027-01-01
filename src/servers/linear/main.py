@@ -15,6 +15,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -258,6 +260,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_issues",
                 description="Search for issues in Linear",
                 inputSchema={
@@ -272,6 +275,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_issue",
                 description="Create a new issue in Linear",
                 inputSchema={
@@ -304,6 +308,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_issue",
                 description="Update an existing issue in Linear",
                 inputSchema={

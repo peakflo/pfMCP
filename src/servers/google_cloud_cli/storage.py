@@ -83,7 +83,7 @@ def tool_definition() -> Tool:
             readOnlyHint=True,
             destructiveHint=False,
             idempotentHint=True,
-            openWorldHint=False,
+            openWorldHint=True,
         ),
     )
 

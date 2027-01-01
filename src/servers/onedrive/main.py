@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     TextContent,
     Tool,
@@ -54,6 +56,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_files",
                 description="Lists files and folders in a OneDrive directory",
                 inputSchema={
@@ -68,6 +71,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="upload_file",
                 description="Uploads a file to OneDrive",
                 inputSchema={
@@ -86,6 +90,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="download_file",
                 description="Downloads a file from OneDrive",
                 inputSchema={
@@ -104,6 +109,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_folder",
                 description="Creates a new folder in OneDrive",
                 inputSchema={
@@ -122,6 +128,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_item",
                 description="Deletes a file or folder from OneDrive",
                 inputSchema={
@@ -136,6 +143,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_files",
                 description="Searches for files in OneDrive",
                 inputSchema={
@@ -150,6 +158,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="get_file_sharing_link",
                 description="Gets sharing link for a OneDrive file",
                 inputSchema={

@@ -15,6 +15,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -204,6 +206,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_authenticated_user",
                 description="Get information about the authenticated user",
                 inputSchema={
@@ -221,6 +224,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_workspaces",
                 description="Get all workspaces/teams the user has access to",
                 inputSchema={
@@ -238,6 +242,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_spaces",
                 description="Get all spaces in a workspace",
                 inputSchema={
@@ -264,6 +269,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_folders",
                 description="Get all folders in a space",
                 inputSchema={
@@ -290,6 +296,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_lists",
                 description="Get all lists in a folder or space",
                 inputSchema={
@@ -319,6 +326,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_tasks",
                 description="Get tasks from a list",
                 inputSchema={
@@ -357,6 +365,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_task_by_id",
                 description="Get a specific task by ID",
                 inputSchema={
@@ -387,6 +396,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_task",
                 description="Create a new task in a list",
                 inputSchema={
@@ -443,6 +453,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_task",
                 description="Update an existing task",
                 inputSchema={
@@ -497,6 +508,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_comment",
                 description="Add a comment to a task",
                 inputSchema={
@@ -535,6 +547,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_list",
                 description="Create a new list in a folder or space",
                 inputSchema={
@@ -589,6 +602,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_folder",
                 description="Create a new folder in a space",
                 inputSchema={

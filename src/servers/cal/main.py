@@ -11,6 +11,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import Resource, TextContent, Tool, ImageContent, EmbeddedResource
 from mcp.server.lowlevel.helper_types import ReadResourceContents
 from src.utils.mcp_compat import NotificationOptions, Server
@@ -134,6 +136,7 @@ def create_server(user_id, api_key=None):
     async def handle_list_tools() -> list[Tool]:
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_me",
                 description="Get your Cal.com user profile information",
                 inputSchema={"type": "object", "properties": {}},
@@ -147,6 +150,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_event_types",
                 description="Get all event types from Cal.com",
                 inputSchema={
@@ -185,6 +189,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_booking",
                 description="Get a booking from Cal.com by its unique ID",
                 inputSchema={
@@ -207,6 +212,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="reschedule_booking",
                 description="Reschedule an existing booking to a new time",
                 inputSchema={
@@ -241,6 +247,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="cancel_booking",
                 description="Cancel an existing booking",
                 inputSchema={
@@ -271,6 +278,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="confirm_booking",
                 description="Confirm a pending booking",
                 inputSchema={
@@ -293,6 +301,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="decline_booking",
                 description="Decline a pending booking",
                 inputSchema={
@@ -319,6 +328,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_booking",
                 description="Create a booking in Cal.com. At least one event type identifier is required: eventTypeId OR (eventTypeSlug and username) OR (eventTypeSlug and teamSlug).",
                 inputSchema={
@@ -413,6 +423,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_bookings",
                 description="Get all bookings from Cal.com",
                 inputSchema={
@@ -468,6 +479,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_schedules",
                 description="Get all schedules from the authenticated user in Cal.com",
                 inputSchema={"type": "object", "properties": {}},

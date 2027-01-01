@@ -17,6 +17,8 @@ import logging
 from pathlib import Path
 import aiohttp
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -226,6 +228,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_records",
                 description="Read records from an Airtable table",
                 inputSchema={
@@ -261,6 +264,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_records",
                 description="Create new records in an Airtable table",
                 inputSchema={
@@ -302,6 +306,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_records",
                 description="Update existing records in an Airtable table",
                 inputSchema={
@@ -347,6 +352,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_bases",
                 description="List all accessible Airtable bases with their ID, name, and permission level",
                 inputSchema={
@@ -366,6 +372,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tables",
                 description="List all tables in a given Airtable base",
                 inputSchema={
@@ -390,6 +397,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="base_schema",
                 description="Get complete schema for all tables in a base",
                 inputSchema={
@@ -419,6 +427,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_records",
                 description="Search for records containing specific text in a table",
                 inputSchema={
@@ -451,6 +460,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_record",
                 description="Get a single record by its ID from a table",
                 inputSchema={
@@ -483,6 +493,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:read"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_records",
                 description="Delete one or more records from a table",
                 inputSchema={
@@ -516,6 +527,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["data.records:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_table",
                 description="Create a new table in a base",
                 inputSchema={
@@ -561,6 +573,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_table",
                 description="Update an existing table's name or description",
                 inputSchema={
@@ -597,6 +610,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_field",
                 description="Add a new field (column) to an existing table",
                 inputSchema={
@@ -641,6 +655,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_field",
                 description="Update a field's metadata in a table",
                 inputSchema={
@@ -685,6 +700,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_base",
                 description="Create a new Airtable base with the provided tables",
                 inputSchema={
@@ -757,6 +773,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["schema.bases:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_base",
                 description="Delete an existing Airtable base",
                 inputSchema={

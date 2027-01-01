@@ -13,6 +13,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -266,6 +268,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="read_messages",
                 description="Read messages from a Slack channel",
                 inputSchema={
@@ -285,6 +288,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:history", "groups:history", "im:read"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_message",
                 description=(
                     "Send a message to a Slack channel or user as the authenticated user. "
@@ -311,6 +315,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_canvas",
                 description=(
                     "Create a Slack canvas message with rich content as the authenticated user."
@@ -341,6 +346,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write"],
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="react_to_message",
                 description="Add a reaction to a message",
                 inputSchema={
@@ -364,6 +370,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["reactions:write"],
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_message",
                 description="Delete a Slack message",
                 inputSchema={
@@ -383,6 +390,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["chat:write"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_message_thread",
                 description="Retrieve a message and its replies",
                 inputSchema={
@@ -406,6 +414,7 @@ def create_server(user_id, api_key=None):
                 requiredScopes=["channels:history", "groups:history", "im:read"],
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_user_presence",
                 description="Check a user's online status",
                 inputSchema={

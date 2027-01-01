@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 import logging
 from pathlib import Path
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -144,6 +146,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_docs",
                 description="Search for Google Docs in Drive",
                 inputSchema={
@@ -155,6 +158,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_doc",
                 description="Create a new Google Doc",
                 inputSchema={
@@ -170,6 +174,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="append_to_doc",
                 description="Append content to an existing Google Doc",
                 inputSchema={
@@ -185,6 +190,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_doc",
                 description="Update content in an existing Google Doc",
                 inputSchema={

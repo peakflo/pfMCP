@@ -14,6 +14,8 @@ import logging
 from pathlib import Path
 import httpx
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -223,6 +225,7 @@ def create_server(user_id, api_key=None):
         """List available tools for Intercom"""
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_contacts",
                 description="Search for contacts in Intercom by name or email",
                 inputSchema={
@@ -237,6 +240,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_contact",
                 description="Create a new contact in Intercom",
                 inputSchema={
@@ -264,6 +268,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_conversation",
                 description="Create a new conversation in Intercom",
                 inputSchema={
@@ -291,6 +296,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="reply_to_conversation",
                 description="Reply to an existing conversation in Intercom",
                 inputSchema={
@@ -318,6 +324,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_tags_to_conversation",
                 description="Add tags to an existing conversation",
                 inputSchema={
@@ -337,6 +344,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="remove_tags_from_conversation",
                 description="Remove tags from an existing conversation",
                 inputSchema={
@@ -356,6 +364,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_admins",
                 description="List all admins/team members in the Intercom workspace",
                 inputSchema={
@@ -364,6 +373,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_companies",
                 description="Search for companies in Intercom",
                 inputSchema={
@@ -378,6 +388,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="create_company",
                 description="Create a new company in Intercom",
                 inputSchema={
@@ -408,6 +419,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="associate_contact_with_company",
                 description="Associate a contact with a company",
                 inputSchema={
@@ -426,6 +438,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_articles",
                 description="List articles",
                 inputSchema={
@@ -439,6 +452,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="retrieve_article",
                 description="Retrieve articles by ID",
                 inputSchema={
@@ -453,6 +467,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_article",
                 description="Create a new help center article",
                 inputSchema={
@@ -485,6 +500,7 @@ def create_server(user_id, api_key=None):
             ),
             # Ticket management tools
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tickets",
                 description="List support tickets in Intercom",
                 inputSchema={
@@ -513,6 +529,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_ticket",
                 description="Get details of a specific support ticket",
                 inputSchema={
@@ -527,6 +544,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_ticket",
                 description="Create a new support ticket in Intercom",
                 inputSchema={
@@ -562,6 +580,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_ticket",
                 description="Update an existing support ticket in Intercom",
                 inputSchema={
@@ -597,6 +616,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="add_comment_to_ticket",
                 description="Add a comment to an existing support ticket",
                 inputSchema={
@@ -624,6 +644,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_ticket_types",
                 description="List all available ticket types in the Intercom workspace",
                 inputSchema={"type": "object", "properties": {}},

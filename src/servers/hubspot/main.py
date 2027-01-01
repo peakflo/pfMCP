@@ -15,6 +15,8 @@ import requests
 from pathlib import Path
 import json
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -492,6 +494,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_contacts",
                 description="List HubSpot contacts with optional filtering",
                 inputSchema={
@@ -524,6 +527,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_contact",
                 description="Create a new HubSpot contact",
                 inputSchema={
@@ -565,6 +569,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact",
                 description="Update an existing HubSpot contact",
                 inputSchema={
@@ -607,6 +612,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="search_contacts",
                 description="Search for HubSpot contacts using advanced filters",
                 inputSchema={
@@ -647,6 +653,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_companies",
                 description="List HubSpot companies with optional filtering",
                 inputSchema={
@@ -679,6 +686,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_company",
                 description="Create a new HubSpot company",
                 inputSchema={
@@ -725,6 +733,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_company",
                 description="Update an existing HubSpot company",
                 inputSchema={
@@ -772,6 +781,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_deals",
                 description="List HubSpot deals with optional filtering",
                 inputSchema={
@@ -804,6 +814,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_deal",
                 description="Create a new HubSpot deal",
                 inputSchema={
@@ -849,6 +860,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_deal",
                 description="Update an existing HubSpot deal",
                 inputSchema={
@@ -887,6 +899,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_engagements",
                 description="Get engagement data (calls, emails, meetings, etc.) for a contact",
                 inputSchema={
@@ -916,6 +929,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="send_email",
                 description="Send an email to a HubSpot contact",
                 inputSchema={
@@ -946,6 +960,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_tickets",
                 description="List HubSpot tickets with optional filtering",
                 inputSchema={
@@ -1003,6 +1018,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_ticket",
                 description="Get a specific HubSpot ticket by ID",
                 inputSchema={
@@ -1040,6 +1056,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_ticket",
                 description="Create a new HubSpot ticket",
                 inputSchema={
@@ -1095,6 +1112,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_ticket",
                 description="Update an existing HubSpot ticket",
                 inputSchema={
@@ -1143,6 +1161,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_ticket",
                 description="Archive/delete a HubSpot ticket",
                 inputSchema={
@@ -1164,6 +1183,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="merge_tickets",
                 description="Merge two HubSpot tickets into one",
                 inputSchema={
@@ -1189,6 +1209,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_products",
                 description="List HubSpot products with optional filtering",
                 inputSchema={
@@ -1225,6 +1246,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_product",
                 description="Get a specific HubSpot product by ID",
                 inputSchema={
@@ -1258,6 +1280,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_product",
                 description="Create a new HubSpot product",
                 inputSchema={
@@ -1305,6 +1328,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_product",
                 description="Update an existing HubSpot product",
                 inputSchema={
@@ -1356,6 +1380,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_product",
                 description="Archive/delete a HubSpot product",
                 inputSchema={
@@ -1377,6 +1402,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_engagement",
                 description="Get a specific HubSpot engagement by ID",
                 inputSchema={
@@ -1398,6 +1424,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_engagements",
                 description="List HubSpot engagements with optional filtering",
                 inputSchema={
@@ -1425,6 +1452,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_recent_engagements",
                 description="Get recently created or updated HubSpot engagements",
                 inputSchema={
@@ -1454,6 +1482,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_call_dispositions",
                 description="Get all possible dispositions for sales calls in HubSpot",
                 inputSchema={
@@ -1478,6 +1507,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_engagement",
                 description="Create a new HubSpot engagement (email, call, meeting, task, or note)",
                 inputSchema={
@@ -1535,6 +1565,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_engagement",
                 description="Update an existing HubSpot engagement",
                 inputSchema={
@@ -1574,6 +1605,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_engagement",
                 description="Delete a HubSpot engagement",
                 inputSchema={
@@ -1595,6 +1627,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="merge_contacts",
                 description="Merge two HubSpot contacts into one",
                 inputSchema={
@@ -1620,6 +1653,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("destructive"),
                 name="gdpr_delete_contact",
                 description="Permanently delete a contact and all associated content to follow GDPR",
                 inputSchema={
@@ -1645,6 +1679,7 @@ def create_server(user_id, api_key=None):
                 # },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_pipelines",
                 description="List all pipelines for a given object type (e.g. deals, tickets)",
                 inputSchema={
@@ -1660,6 +1695,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_owners",
                 description="List all CRM owners (users) in the HubSpot account",
                 inputSchema={

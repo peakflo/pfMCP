@@ -767,3 +767,42 @@ After creating your integration:
 5. **Consider adding resources** if your service supports them
 
 Congratulations! You've successfully created a new MCP integration for pfMCP. Your contribution helps build the largest collection of open-source MCP servers.
+
+
+## Tool annotations
+
+Every tool definition must declare the standard MCP annotations, including all
+four boolean hints. Use the shared helper beside the schema:
+
+```python
+from src.utils.tool_annotations import tool_annotations
+
+Tool(
+    name="list_records",
+    annotations=tool_annotations("read_only"),
+    inputSchema={"type": "object", "properties": {}},
+)
+```
+
+Choose `read_only`, `additive`, or `destructive` after reading the handler and
+the provider API behavior. Updates, replacements, removals, payments, and tools
+that can overwrite with any supported input are destructive, even if their
+names start with `create`, `add`, `send`, `download`, or `query`. Ordinary new
+records, messages, and comments are additive. The helper explicitly sets
+`readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`; writes
+conservatively default to non-idempotent. Purely local tools use
+`open_world=False`. Override `idempotent` only with a provider retry guarantee.
+
+The SDK serializes these annotations directly in `tools/list`. Composite tools
+must preserve the original annotation object when copying a definition. The
+Peakflo schema factory also requires an explicit `annotations` entry.
+
+Run the offline coverage and real HTTP contract tests (no provider credentials
+required):
+
+```sh
+PYTHONPATH=.:src python -m pytest tests/servers/test_tool_annotations.py tests/servers/test_all_servers_protocol_eras.py tests/servers/test_protocol_negotiation.py -q --timeout=60
+```
+
+Coverage must include every provider directory, not just providers that happen
+to import successfully. A missing dependency must fail discovery coverage.

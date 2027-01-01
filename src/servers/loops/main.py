@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 
 from src.utils.loops.util import authenticate_and_save_credentials, get_credentials
@@ -47,6 +49,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
     async def handle_list_tools() -> list[types.Tool]:
         return [
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_contact",
                 description="Adds a contact to your Loops account. Include a userId field to enable contact deletion by user ID.",
                 inputSchema={
@@ -78,6 +81,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_custom_property",
                 description="Adds a new custom property for contacts.",
                 inputSchema={
@@ -103,6 +107,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_contact_by_email",
                 description="Deletes a contact by email.",
                 inputSchema={
@@ -112,6 +117,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="delete_contact_by_user_id",
                 description="Deletes a contact by user ID. Only works if user_id was provided when creating the contact.",
                 inputSchema={
@@ -121,6 +127,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_contact_by_email",
                 description="Gets a contact by email.",
                 inputSchema={
@@ -130,6 +137,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_contact_by_user_id",
                 description="Gets a contact by user ID.",
                 inputSchema={
@@ -139,6 +147,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact_by_email",
                 description="Updates a contact by email, or creates one if not existing.",
                 inputSchema={
@@ -151,6 +160,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="update_contact_by_user_id",
                 description="Updates a contact by user ID.",
                 inputSchema={
@@ -163,6 +173,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="send_transactional_email",
                 description="Sends a transactional email.",
                 inputSchema={
@@ -178,6 +189,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="send_event_by_email",
                 description="Sends an event by email.",
                 inputSchema={
@@ -192,6 +204,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="send_event_by_user_id",
                 description="Sends an event by user ID.",
                 inputSchema={

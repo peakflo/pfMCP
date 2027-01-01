@@ -4,6 +4,8 @@ from pathlib import Path
 import logging
 from typing import List, Optional, Iterable
 import mcp.types as types
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 import mailerlite
 import json
@@ -233,6 +235,7 @@ def create_server(user_id, api_key=None):
         async def handle_list_tools() -> list[Tool]:
             return [
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_all_subscribers",
                     description="List all subscribers in the MailerLite account",
                     inputSchema={
@@ -257,6 +260,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="create_subscriber",
                     description="Create a new subscriber in MailerLite",
                     inputSchema={
@@ -285,6 +289,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_subscriber",
                     description="Update an existing subscriber in MailerLite",
                     inputSchema={
@@ -313,6 +318,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_subscriber",
                     description="Get a subscriber's details from MailerLite",
                     inputSchema={
@@ -327,6 +333,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_subscriber",
                     description="Delete a subscriber from MailerLite",
                     inputSchema={
@@ -341,6 +348,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_groups",
                     description="List all groups in MailerLite",
                     inputSchema={
@@ -369,6 +377,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_group",
                     description="Create a new group in MailerLite",
                     inputSchema={
@@ -383,6 +392,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_group",
                     description="Update an existing group in MailerLite",
                     inputSchema={
@@ -401,6 +411,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_group",
                     description="Delete a group from MailerLite",
                     inputSchema={
@@ -415,6 +426,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_group_subscribers",
                     description="Get subscribers belonging to a group",
                     inputSchema={
@@ -444,6 +456,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="assign_subscriber_to_group",
                     description="Assign a subscriber to a group",
                     inputSchema={
@@ -462,6 +475,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="unassign_subscriber_from_group",
                     description="Remove a subscriber from a group",
                     inputSchema={
@@ -480,6 +494,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_fields",
                     description="List all fields in MailerLite",
                     inputSchema={
@@ -512,6 +527,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_field",
                     description="Create a new field in MailerLite",
                     inputSchema={
@@ -530,6 +546,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_field",
                     description="Update an existing field in MailerLite",
                     inputSchema={
@@ -548,6 +565,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_field",
                     description="Delete a field from MailerLite",
                     inputSchema={
@@ -562,6 +580,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_campaigns",
                     description="List all campaigns in MailerLite",
                     inputSchema={
@@ -589,6 +608,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_campaign",
                     description="Get details of a specific campaign",
                     inputSchema={
@@ -603,6 +623,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_campaign",
                     description="Create a new campaign in MailerLite",
                     inputSchema={
@@ -655,6 +676,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_campaign",
                     description="Update an existing campaign",
                     inputSchema={
@@ -707,6 +729,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="schedule_campaign",
                     description="Schedule a campaign for delivery",
                     inputSchema={
@@ -733,6 +756,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="cancel_campaign",
                     description="Cancel a scheduled campaign",
                     inputSchema={
@@ -747,6 +771,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_campaign",
                     description="Delete a campaign",
                     inputSchema={
@@ -761,6 +786,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_forms",
                     description="List all forms in MailerLite",
                     inputSchema={
@@ -800,6 +826,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_form",
                     description="Get details of a specific form",
                     inputSchema={
@@ -814,6 +841,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_form",
                     description="Update a form's name",
                     inputSchema={
@@ -832,6 +860,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_form",
                     description="Delete a form",
                     inputSchema={
@@ -846,16 +875,19 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_campaign_languages",
                     description="Get a list of available languages for campaigns",
                     inputSchema={"type": "object", "properties": {}},
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="list_webhooks",
                     description="List all webhooks in MailerLite",
                     inputSchema={"type": "object", "properties": {}},
                 ),
                 types.Tool(
+                    annotations=tool_annotations("read_only"),
                     name="get_webhook",
                     description="Get details of a specific webhook",
                     inputSchema={
@@ -870,6 +902,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("additive"),
                     name="create_webhook",
                     description="Create a new webhook",
                     inputSchema={
@@ -893,6 +926,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="update_webhook",
                     description="Update an existing webhook",
                     inputSchema={
@@ -925,6 +959,7 @@ def create_server(user_id, api_key=None):
                     },
                 ),
                 types.Tool(
+                    annotations=tool_annotations("destructive"),
                     name="delete_webhook",
                     description="Delete a webhook",
                     inputSchema={
