@@ -133,3 +133,13 @@ jobs:
             --image="$IMAGE" --env-vars-file="$RUNNER_TEMP/pf-mcp-env.yaml" --memory=1Gi \
             --update-secrets=NANGO_SECRET_KEY=pf-mcp-nango-secret-key:latest,PF_MCP_CREDENTIAL_BROKER_SECRET=pf-mcp-credential-broker-secret:latest \
             --service-account=pf-mcp-runtime@workflo-prod.iam.gserviceaccount.com
+
+      - name: Set up sidecar release runtime
+        if: github.event_name != 'workflow_dispatch' || !inputs.validate_only
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+
+      - name: Refresh private Google sidecar image
+        if: github.event_name != 'workflow_dispatch' || !inputs.validate_only
+        run: node .github/scripts/refresh-google-sidecar.mjs workflo-prod
