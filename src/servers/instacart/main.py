@@ -12,6 +12,8 @@ project_root = os.path.abspath(
 sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import (
     Resource,
     TextContent,
@@ -133,6 +135,7 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {server.user_id}")
         return [
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_shopping_list",
                 description="Create a shopping list page on Instacart",
                 inputSchema={
@@ -186,6 +189,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             Tool(
+                annotations=tool_annotations("additive"),
                 name="create_recipe",
                 description="Create a recipe page on Instacart",
                 inputSchema={

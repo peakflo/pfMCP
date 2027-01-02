@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
 from src.utils.mcp_compat import NotificationOptions, Server
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.server.models import InitializationOptions
 from src.utils.microsoft.util import (
     get_credentials,
@@ -263,6 +265,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
         tools = [
             # TEAM MANAGEMENT TOOLS
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_team",
                 description="Create a new Microsoft Teams team",
                 inputSchema={
@@ -281,6 +284,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_teams",
                 description="Get the list of teams the user is a member of",
                 inputSchema={
@@ -298,6 +302,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team_details",
                 description="Get details of a specific Microsoft Teams team",
                 inputSchema={
@@ -313,6 +318,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # CHANNEL MANAGEMENT TOOLS
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team_channels",
                 description="Get the list of channels in a team",
                 inputSchema={
@@ -327,6 +333,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_team_channel",
                 description="Create a new channel in a team",
                 inputSchema={
@@ -355,6 +362,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # CHAT AND MESSAGE TOOLS
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_chats",
                 description="Get the list of chats for the user",
                 inputSchema={
@@ -368,6 +376,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_chat_messages",
                 description="Get messages from a specific chat",
                 inputSchema={
@@ -386,6 +395,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="send_chat_message",
                 description="Send a message in a chat",
                 inputSchema={
@@ -404,6 +414,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team_channel_messages",
                 description="Get messages from a channel",
                 inputSchema={
@@ -426,6 +437,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="send_team_channel_message",
                 description="Send a message to a channel",
                 inputSchema={
@@ -448,6 +460,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="post_message_reply",
                 description="Post a reply to a message in a Teams channel",
                 inputSchema={
@@ -475,6 +488,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # TEAM MEMBERSHIP TOOLS
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_team_members",
                 description="Get the list of members in a team",
                 inputSchema={
@@ -493,6 +507,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_team_member",
                 description="Add a user to a team",
                 inputSchema={
@@ -516,6 +531,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="remove_team_member",
                 description="Remove a user from a team",
                 inputSchema={
@@ -535,6 +551,7 @@ def create_server(user_id: str, api_key: Optional[str] = None) -> Server:
             ),
             # MEETINGS TOOLS
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="create_meeting",
                 description="Create a new online meeting in Microsoft Teams",
                 inputSchema={

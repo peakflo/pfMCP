@@ -344,7 +344,7 @@ async def test_catalog_lists_read_tools_as_read_only(monkeypatch):
         "readOnlyHint": True,
         "destructiveHint": False,
         "idempotentHint": True,
-        "openWorldHint": False,
+        "openWorldHint": True,
     }
     assert tools["gcs_read_object"]["inputSchema"]["required"] == ["bucket", "object"]
     assert tools["bq_read"]["annotations"]["readOnlyHint"] is True

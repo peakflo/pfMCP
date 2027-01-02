@@ -1,3 +1,5 @@
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import Tool
 from servers.peakflo.schemas.configuration import configuration_schemas
 from servers.peakflo.schemas.vendor import create_vendor_schema, update_vendor_schema
@@ -74,8 +76,38 @@ configuration_descriptions = {
     "update_role": "Patch a tenant role's name, description, or permission flags. True grants; false revokes.",
     "delete_role": "Delete an unassigned non-system tenant role that is not the default user role.",
 }
+configuration_annotations = {
+    "list_approval_policies": tool_annotations("read_only"),
+    "get_approval_policy": tool_annotations("read_only"),
+    "create_approval_policy": tool_annotations("additive"),
+    "update_approval_policy": tool_annotations("destructive"),
+    "delete_approval_policy": tool_annotations("destructive"),
+    "list_rules": tool_annotations("read_only"),
+    "get_rule": tool_annotations("read_only"),
+    "create_rule": tool_annotations("additive"),
+    "update_rule": tool_annotations("destructive"),
+    "delete_rule": tool_annotations("destructive"),
+    "list_custom_fields": tool_annotations("read_only"),
+    "create_custom_field": tool_annotations("additive"),
+    "update_custom_field": tool_annotations("destructive"),
+    "delete_custom_field": tool_annotations("destructive"),
+    "invite_user": tool_annotations("additive"),
+    "list_chart_of_accounts": tool_annotations("read_only"),
+    "get_chart_of_account": tool_annotations("read_only"),
+    "create_chart_of_account": tool_annotations("additive"),
+    "update_chart_of_account": tool_annotations("destructive"),
+    "delete_chart_of_account": tool_annotations("destructive"),
+    "list_role_permissions": tool_annotations("read_only"),
+    "list_roles": tool_annotations("read_only"),
+    "get_role": tool_annotations("read_only"),
+    "create_role": tool_annotations("additive"),
+    "update_role": tool_annotations("destructive"),
+    "delete_role": tool_annotations("destructive"),
+}
+
 configuration_tools = [
     Tool(
+        annotations=configuration_annotations[name],
         name=name,
         description=configuration_descriptions[name],
         inputSchema=input_schema,
@@ -85,6 +117,7 @@ configuration_tools = [
 
 vendor_tools = [
     Tool(
+        annotations=tool_annotations("read_only"),
         name="read_vendor",
         description="Fetch vendor details by external ID from Peakflo API",
         inputSchema={
@@ -103,11 +136,13 @@ vendor_tools = [
         },
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_vendor",
         description="Create a new vendor in Peakflo with comprehensive details including company information, addresses, contacts, bank details, and custom fields",
         inputSchema=create_vendor_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_vendor",
         description="Update an existing vendor in Peakflo. Supports updating company information, addresses, contacts, bank details, custom fields, VAT settings, payment terms, and more. Only provided fields will be updated.",
         inputSchema=update_vendor_schema,
@@ -117,6 +152,7 @@ vendor_tools = [
 
 customer_tools = [
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_customer",
         description=(
             "Create a new customer in Peakflo with company information, status, "
@@ -126,6 +162,7 @@ customer_tools = [
         inputSchema=create_customer_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_customer",
         description=(
             "Update an existing customer in Peakflo by external ID. The API requires "
@@ -136,6 +173,7 @@ customer_tools = [
         inputSchema=update_customer_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_customer_attachment",
         description=(
             "Add a file to an existing customer's Files tab "
@@ -158,21 +196,25 @@ customer_tools = [
 
 invoice_tools = [
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_invoice",
         description="Create an invoice with comprehensive details including line items, customer information, and financial breakdown",
         inputSchema=create_invoice_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_invoice",
         description="Update an invoice with comprehensive details including line items, customer information, and financial breakdown",
         inputSchema=update_invoice_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="raise_invoice_dispute",
         description="Raise a dispute for an invoice",
         inputSchema=raise_invoice_dispute_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_invoice_attachment",
         description="Add an attachment to an existing invoice. Accepts a signed file URL; the server downloads and base64-encodes it.",
         inputSchema=add_invoice_attachment_schema,
@@ -182,11 +224,13 @@ invoice_tools = [
 
 purchase_order_tools = [
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_purchase_order",
         description="Update an existing purchase order with comprehensive details including line items, amounts, dates, and custom fields. NOTE: this performs a full-object update - supply the complete field set. 'customField' REPLACES the entire existing custom-field array (it does not merge); send every custom field to preserve them. 'status' is carried for validation but does NOT transition the PO (use the dedicated PO status workflow).",
         inputSchema=update_purchase_order_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_purchase_order_attachment",
         description="Add an attachment to an existing purchase order by its external ID. Accepts exactly one file source: a signed file URL (file_url) which the server downloads and base64-encodes (fileSize is computed automatically), or a base64-encoded file supplied directly (in which case fileSize must also be provided) — not both. Files over 10MB are rejected. Supports AP attachment file types (transaction, statement, cabinet, invoice, other, paymentProof, incomingFile, fakturPajak, payerReceipt, whtFile, eStampFile, shippingList, dscSigned). customFieldFile is not supported for purchase orders.",
         inputSchema=add_purchase_order_attachment_schema,
@@ -196,6 +240,7 @@ purchase_order_tools = [
 
 bill_tools = [
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_ap_attachment_validation",
         description=(
             "Save validation warnings and errors on an AP attachment by object "
@@ -207,6 +252,7 @@ bill_tools = [
         inputSchema=update_ap_attachment_validation_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_bill_attachment_validation",
         description=(
             "Save generic validation errors, warnings, and optional proposed "
@@ -218,6 +264,7 @@ bill_tools = [
         inputSchema=update_bill_attachment_validation_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_bill_attachment",
         description=(
             "Add an attachment to an existing bill by its external ID "
@@ -237,6 +284,7 @@ bill_tools = [
         inputSchema=add_bill_attachment_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_expense_report_attachment",
         description=(
             "Add an attachment to an existing expense report by its external ID "
@@ -252,6 +300,7 @@ bill_tools = [
         inputSchema=add_expense_report_attachment_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_bill_payment_attachment",
         description=(
             "Add an attachment to an existing AP / TnE payment by its external ID "
@@ -267,6 +316,7 @@ bill_tools = [
         inputSchema=add_bill_payment_attachment_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_purchase_quote_attachment",
         description=(
             "Add an attachment to an existing purchase quote by its peakfloId "
@@ -286,11 +336,13 @@ bill_tools = [
 
 utility_tools = [
     Tool(
+        annotations=tool_annotations("additive"),
         name="soa_email",
         description="Send an SOA email to the vendor. Kept for backwards compat — for new agents use send_message which supports all channels (email/WhatsApp/SMS/Zalo/Line/call_log).",
         inputSchema=soa_email_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="send_message",
         description=(
             "Send an ad-hoc message to a customer via email, WhatsApp, SMS, Zalo, "
@@ -301,6 +353,7 @@ utility_tools = [
         inputSchema=send_message_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_task",
         description=(
             "Create an internal task assigned to a user (account manager, "
@@ -310,26 +363,31 @@ utility_tools = [
         inputSchema=create_task_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="list_collection_workflows",
         description="List collection workflows for the authenticated tenant before choosing one to edit.",
         inputSchema=list_collection_workflows_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_collection_workflow",
         description="Read a collection workflow and its action steps before editing it.",
         inputSchema=get_collection_workflow_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_action_log",
         description="Add an action log to the vendor or customer, can be used for saving transcripts in action log",
         inputSchema=add_action_log_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="run_bill_po_matching",
         description="Run Purchase Order (PO) matching on an existing bill. Updates line-level PO links and matching details (3-way matching). Use when re-running PO matching after a bill was created without POs, or when POs/bill data changed. Tenant is taken from the auth token. Provide at least one of billId, externalId, or sourceId to identify the bill.",
         inputSchema=run_bill_po_matching_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_collection_workflow",
         description=(
             "Update top-level fields on a collection workflow (dunning cadence) — "
@@ -340,6 +398,7 @@ utility_tools = [
         inputSchema=update_collection_workflow_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="update_collection_workflow_action",
         description=(
             "Update a single step inside a collection workflow — channel, "
@@ -350,6 +409,7 @@ utility_tools = [
         inputSchema=update_collection_workflow_action_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_collection_workflow_action",
         description=(
             "Append a new step (cadence action) to an existing collection "
@@ -361,6 +421,7 @@ utility_tools = [
         inputSchema=create_collection_workflow_action_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="delete_collection_workflow",
         description=(
             "Delete a collection workflow template and every action under "
@@ -370,6 +431,7 @@ utility_tools = [
         inputSchema=delete_collection_workflow_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_collection_workflow_action",
         description=(
             "Read one step (action) of a collection workflow. The parent "
@@ -380,6 +442,7 @@ utility_tools = [
         inputSchema=get_collection_workflow_action_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="delete_collection_workflow_action",
         description=(
             "Delete one step (action) from a collection workflow. The rest "
@@ -388,6 +451,7 @@ utility_tools = [
         inputSchema=delete_collection_workflow_action_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="get_tenant",
         description=(
             "Get the current tenant information for the authenticated API key. "
@@ -399,6 +463,7 @@ utility_tools = [
         },
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="create_collection_workflow",
         description=(
             "Create a new collection workflow (dunning cadence) from "
@@ -413,6 +478,7 @@ utility_tools = [
         inputSchema=create_collection_workflow_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="assign_customer_to_workflow",
         description=(
             "Reassign a customer's default collection workflow (dunning "
@@ -426,6 +492,7 @@ utility_tools = [
         inputSchema=assign_customer_to_workflow_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="list_whatsapp_templates",
         description=(
             "List Meta-approved WhatsApp templates registered for the "
@@ -441,11 +508,13 @@ utility_tools = [
         inputSchema=list_whatsapp_templates_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("read_only"),
         name="list_unliquidated_cash_advances",
         description="List the employee's open cash advances. blocked is true when one would stop a new cash advance. Pass excludeTravelRequestId so payments already allocated only to this request are ignored.",
         inputSchema=list_unliquidated_cash_advances_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("destructive"),
         name="create_cash_advance_payment",
         description=(
             "Create one draft cash advance payment for a request currency group "
@@ -457,6 +526,7 @@ utility_tools = [
         inputSchema=create_cash_advance_payment_input_schema,
     ),
     Tool(
+        annotations=tool_annotations("additive"),
         name="add_travel_request_timeline_note",
         description="Add a note on the request timeline. Use when a cash advance payment could not be created.",
         inputSchema=add_travel_request_timeline_note_input_schema,

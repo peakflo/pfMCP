@@ -11,6 +11,8 @@ sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, "src"))
 
 import mcp.types as types
+from src.utils.tool_annotations import tool_annotations
+
 from mcp.types import TextContent
 from src.utils.mcp_compat import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
@@ -50,21 +52,25 @@ def create_server(user_id, api_key=None):
         logger.info(f"Listing tools for user: {user_id}")
         return [
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_audience_list",
                 description="List all available audiences",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="get_all_list",
                 description="Get all lists available in account.",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="list_all_campaigns",
                 description="Get a list of all the campaigns.",
                 inputSchema={"type": "object", "properties": {}},
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="campaign_info",
                 description="Get information about a particular campaign for campaign id.",
                 inputSchema={
@@ -79,6 +85,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("read_only"),
                 name="recent_activity",
                 description="Get up to the previous 180 days of recent activities in a list",
                 inputSchema={
@@ -93,6 +100,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("destructive"),
                 name="add_update_subscriber",
                 description="Add or update a subscriber in a Mailchimp audience.",
                 inputSchema={
@@ -119,6 +127,7 @@ def create_server(user_id, api_key=None):
                 },
             ),
             types.Tool(
+                annotations=tool_annotations("additive"),
                 name="add_subscriber_tags",
                 description="Add tags to a Mailchimp list subscriber.",
                 inputSchema={

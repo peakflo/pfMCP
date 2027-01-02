@@ -181,13 +181,99 @@ async def test_oversized_google_response_is_refused():
     assert status == 400
 
 
-@pytest.mark.parametrize("code", [401, 403, 500])
-async def test_google_http_failures_return_the_generic_error(code):
+def google_error(code, status, message):
+    return {"error": {"code": code, "status": status, "message": message}}
+
+
+async def test_google_403_shows_the_real_reason_and_logs_one_line(capsys):
+    body = google_error(
+        403,
+        "PERMISSION_DENIED",
+        "Permission 'mcp.tools.call' denied on temporary-token",
+    )
     with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
-        post.return_value = google_reply(status=code, body={})
-        status, body = await call(ARGS)
-    assert status == 400
-    assert "Check the Google tool arguments" in body["error"]
+        post.return_value = google_reply(status=403, body=body)
+        status, reply = await call(ARGS)
+    assert status == 200
+    assert reply["isError"] is False
+    text = json.loads(reply["content"][0]["text"])["error"]
+    assert text == (
+        "Google HTTP 403 PERMISSION_DENIED: Permission 'mcp.tools.call' "
+        "denied on [REDACTED]"
+    )
+    lines = capsys.readouterr().err.strip().splitlines()
+    assert len(lines) == 1
+    assert lines[0].startswith(
+        "gcs_read_object google_error status=403 reason=PERMISSION_DENIED message="
+    )
+    # No token, no argument, no file content in the log line.
+    assert "temporary-token" not in lines[0]
+    assert "invoices" not in lines[0] and "a b.pdf" not in lines[0]
+
+
+@pytest.mark.parametrize(
+    "code,reason", [(401, "UNAUTHENTICATED"), (404, "NOT_FOUND"), (500, "INTERNAL")]
+)
+async def test_other_google_http_errors_show_status_and_reason(code, reason):
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(
+            status=code, body=google_error(code, reason, "Something happened")
+        )
+        status, reply = await call(ARGS)
+    assert status == 200
+    assert json.loads(reply["content"][0]["text"])["error"] == (
+        f"Google HTTP {code} {reason}: Something happened"
+    )
+
+
+async def test_json_rpc_error_body_is_used_when_there_is_no_google_error():
+    body = {"jsonrpc": "2.0", "id": 1, "error": {"code": -32001, "message": "Denied"}}
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(status=403, body=body)
+        _, reply = await call(ARGS)
+    assert json.loads(reply["content"][0]["text"])["error"] == "Google HTTP 403: Denied"
+
+
+@pytest.mark.parametrize("raw", ["", "not json", "<html>Forbidden</html>", "[1,2]"])
+async def test_unreadable_error_body_still_gives_the_status(raw):
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(status=403, body=raw)
+        _, reply = await call(ARGS)
+    assert json.loads(reply["content"][0]["text"])["error"] == "Google HTTP 403"
+
+
+async def test_error_message_is_clipped_and_the_body_read_is_bounded():
+    response = google_reply(status=403, body={})
+    big = json.dumps(google_error(403, "PERMISSION_DENIED", "x" * 5000)).encode()
+    response.iter_content.return_value = [
+        big[i : i + 1024] for i in range(0, len(big), 1024)
+    ]
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = response
+        _, reply = await call(ARGS)
+    text = json.loads(reply["content"][0]["text"])["error"]
+    # A body over 4 KB is cut, so it is not valid JSON: only the status stays.
+    assert text == "Google HTTP 403"
+    long_ok = google_error(403, "PERMISSION_DENIED", "y" * 400)
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.return_value = google_reply(status=403, body=long_ok)
+        _, reply = await call(ARGS)
+    text = json.loads(reply["content"][0]["text"])["error"]
+    assert text == "Google HTTP 403 PERMISSION_DENIED: " + "y" * 300
+
+
+async def test_network_failure_gives_a_clear_error(capsys):
+    import requests
+
+    with patch("src.servers.google_cloud_cli.storage.requests.post") as post:
+        post.side_effect = requests.ConnectTimeout("timed out on temporary-token")
+        status, reply = await call(ARGS)
+    assert status == 200
+    assert json.loads(reply["content"][0]["text"])["error"] == (
+        "Google request failed: ConnectTimeout"
+    )
+    err = capsys.readouterr().err
+    assert "temporary-token" not in err and "status=0 reason=ConnectTimeout" in err
 
 
 async def test_unknown_content_type_from_google_gives_a_clear_error():

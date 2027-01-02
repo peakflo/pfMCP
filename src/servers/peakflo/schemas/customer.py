@@ -1,4 +1,4 @@
-from peakflo.schemas.common import (
+from .common import (
     contact_schema,
     address_schema,
     custom_field_schema,
