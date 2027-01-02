@@ -157,15 +157,18 @@ test('unhealthy, unresolved and foreign images keep the sidecar and warn without
       (f.publicRevision.status.containerStatuses[0].name = 'nango-private'),
     (f) =>
       (f.publicRevision.status.containerStatuses[0].imageDigest = f.image('e')),
-    (f) =>
-      (f.ingress.image =
-        f.publicRevision.status.containerStatuses[0].imageDigest =
-          'pf-mcp:latest'),
-    (f) =>
-      (f.ingress.image =
-        f.publicRevision.status.containerStatuses[0].imageDigest = f
-          .image('f')
-          .replace('absolute-test-project', 'workflo-prod')),
+    (f) => {
+      f.ingress.image = 'pf-mcp:latest';
+      f.publicRevision.status.containerStatuses[0].imageDigest =
+        f.ingress.image;
+    },
+    (f) => {
+      f.ingress.image = f
+        .image('f')
+        .replace('absolute-test-project', 'workflo-prod');
+      f.publicRevision.status.containerStatuses[0].imageDigest =
+        f.ingress.image;
+    },
     (f) => (f.worker.image = 'google-worker:latest'),
     (f) =>
       (f.service.status.latestCreatedRevisionName =
