@@ -1,41 +1,34 @@
-import os
+import asyncio
 import logging
-from typing import Any, Dict, Optional
+import os
+from typing import Any, Dict
 
 import httpx
+from google.auth.compute_engine import IDTokenCredentials
+from google.auth.transport.requests import Request
 
 logger = logging.getLogger("peakflo-credential-broker")
 
 
+def _fetch_identity_token(audience: str) -> str:
+    request = Request()
+    credentials = IDTokenCredentials(
+        request, audience, use_metadata_identity_endpoint=True
+    )
+    credentials.refresh(request)
+    return credentials.token
+
+
 class PeakfloCredentialBrokerClient:
-    """
-    Client for Peakflo's internal system-of-record credential broker.
+    """Resolve provider credentials through the existing AP API Gateway."""
 
-    This is intentionally separate from normal Peakflo public API auth. It uses a
-    service-to-service secret and must never expose returned credentials as MCP
-    tool output.
-    """
-
-    def __init__(
-        self,
-        api_base_url: Optional[str] = None,
-        broker_secret: Optional[str] = None,
-    ):
-        self.api_base_url = (
-            api_base_url
-            or os.environ.get("PEAKFLO_INTERNAL_API_BASE_URL")
-            or os.environ.get("PEAKFLO_API_BASE_URL", "").replace("/v1", "")
-        ).rstrip("/")
-        self.broker_secret = broker_secret or os.environ.get(
-            "PF_MCP_CREDENTIAL_BROKER_SECRET"
-        )
-
-        if not self.api_base_url:
-            raise ValueError(
-                "PEAKFLO_INTERNAL_API_BASE_URL or PEAKFLO_API_BASE_URL is required"
-            )
-        if not self.broker_secret:
-            raise ValueError("PF_MCP_CREDENTIAL_BROKER_SECRET is required")
+    def __init__(self):
+        base = os.environ.get("PEAKFLO_API_BASE_URL", "").rstrip("/")
+        if not base:
+            raise ValueError("PEAKFLO_API_BASE_URL is required")
+        if base not in ("https://stage-api.peakflo.co/v1", "https://api.peakflo.co/v1"):
+            raise ValueError("PEAKFLO_API_BASE_URL must be a trusted AP gateway base")
+        self.audience = base.removesuffix("/v1")
 
     async def resolve_system_of_record_credentials(
         self,
@@ -43,31 +36,23 @@ class PeakfloCredentialBrokerClient:
         source_system: str,
         purpose: str = "workflow",
     ) -> Dict[str, Any]:
-        """
-        Resolve short-lived credentials for a tenant's connected system of record.
-
-        The Peakflo API owns refresh-token storage and refresh. pfMCP receives
-        only what it needs to call the provider API directly.
-        """
-        url = f"{self.api_base_url}/internal/credentials/system-of-record/resolve"
+        url = f"{self.audience}/internal/credentials/system-of-record/resolve"
+        token = await asyncio.to_thread(_fetch_identity_token, self.audience)
         payload = {
             "tenantId": tenant_id,
             "sourceSystem": source_system,
             "purpose": purpose,
         }
 
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
             response = await client.post(
                 url,
                 json=payload,
-                headers={
-                    "Authorization": f"Bearer {self.broker_secret}",
-                    "Content-Type": "application/json",
-                },
+                headers={"Authorization": f"Bearer {token}"},
                 timeout=10.0,
             )
 
-        if response.status_code < 200 or response.status_code >= 300:
+        if not response.is_success:
             logger.warning(
                 "[PeakfloCredentialBrokerClient] credential resolution failed",
                 extra={
@@ -77,7 +62,7 @@ class PeakfloCredentialBrokerClient:
                 },
             )
             raise ValueError(
-                f"Peakflo credential broker returned {response.status_code}: {response.text}"
+                f"Peakflo credential broker returned {response.status_code}"
             )
 
         return response.json()
