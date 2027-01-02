@@ -96,3 +96,11 @@ jobs:
             --memory=1Gi --cpu=1 --min-instances=1 --port=8080 \
             --service-account=pf-mcp-runtime@absolute-test-project.iam.gserviceaccount.com \
             --startup-probe=tcpSocket.port=8080,initialDelaySeconds=0,timeoutSeconds=5,periodSeconds=5,failureThreshold=48
+
+      - name: Set up sidecar release runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+
+      - name: Refresh private Google sidecar image
+        run: node .github/scripts/refresh-google-sidecar.mjs absolute-test-project

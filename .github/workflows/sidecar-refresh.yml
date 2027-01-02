@@ -1,0 +1,16 @@
+name: Sidecar refresh safeguards
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubicloud-standard-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: node --test .github/scripts/refresh-google-sidecar.test.mjs .github/scripts/sidecar-deploy-hooks.test.mjs
