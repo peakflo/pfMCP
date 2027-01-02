@@ -321,3 +321,12 @@ test('warnings identify failed reads without echoing private command output', ()
   );
   assert.ok(f.logs.every((line) => !line.includes('PRIVATE_CREDENTIAL_VALUE')));
 });
+
+test('a sidecar-only refresh repairs a legacy floating tag using the verified public digest', () => {
+  const f = fixture();
+  f.sidecar.image = 'legacy.example/pf-mcp:latest';
+  const before = structuredClone(f.worker);
+  assert.equal(refreshSidecar(f.project, f.run, f.log), 'updated');
+  assert.equal(f.sidecar.image, f.image('f'));
+  assert.deepEqual(f.worker, before);
+});

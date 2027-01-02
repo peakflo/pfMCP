@@ -103,7 +103,8 @@ export function refreshSidecar(project, run, log = console.log) {
       !worker
     )
       throw new PreflightError('Private worker unavailable or unexpected');
-    digest(sidecar.image);
+    if (typeof sidecar.image !== 'string' || !sidecar.image)
+      throw new PreflightError('Private sidecar image is missing');
     // A new revision must not re-resolve a mutable Node image behind our back.
     digest(worker.image, 'workflow-api/google-worker');
     return { service, spec, sidecar };
