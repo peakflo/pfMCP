@@ -265,3 +265,59 @@ test('unknown environments fail before cloud access', () => {
     /Unknown/
   );
 });
+
+test('retries an observed concurrent private update before writing', () => {
+  const f = fixture();
+  let reads = 0;
+  const state = refreshSidecar(
+    f.project,
+    (args) => {
+      if (
+        args[2] === 'describe' &&
+        args[3] === 'workflo-google-worker' &&
+        ++reads === 2
+      )
+        f.service.metadata.resourceVersion = '2';
+      return f.run(args);
+    },
+    f.log
+  );
+  assert.equal(state, 'updated');
+  assert.equal(f.calls.filter((a) => a[2] === 'update').length, 1);
+});
+
+test('persistent contention warns after three attempts and never writes', () => {
+  const f = fixture();
+  let reads = 0;
+  assert.equal(
+    refreshSidecar(
+      f.project,
+      (args) => {
+        if (args[2] === 'describe' && args[3] === 'workflo-google-worker')
+          f.service.metadata.resourceVersion = String(++reads);
+        return f.run(args);
+      },
+      f.log
+    ),
+    'skipped'
+  );
+  assert.equal(reads, 6);
+  assert.equal(f.calls.filter((a) => a[2] === 'update').length, 0);
+  assert.ok(f.logs.some((line) => line.includes('three attempts')));
+  assert.equal(f.sidecar.image, f.image('c'));
+});
+
+test('warnings identify failed reads without echoing private command output', () => {
+  const f = fixture();
+  refreshSidecar(
+    f.project,
+    () => {
+      throw Error('PRIVATE_CREDENTIAL_VALUE');
+    },
+    f.log
+  );
+  assert.ok(
+    f.logs.some((line) => line.includes('services/workflo-google-worker'))
+  );
+  assert.ok(f.logs.every((line) => !line.includes('PRIVATE_CREDENTIAL_VALUE')));
+});

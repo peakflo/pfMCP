@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
+class PreflightError extends Error {}
+
 const SERVICE = 'workflo-google-worker';
 const REGION = 'us-central1';
 const PROJECTS = ['absolute-test-project', 'workflo-prod'];
@@ -24,35 +26,59 @@ const settled = (service) => {
 export function refreshSidecar(project, run, log = console.log) {
   if (!PROJECTS.includes(project)) throw Error('Unknown sidecar environment');
   const scope = ['--project=' + project, '--region=' + REGION];
-  const read = (kind, name) =>
-    JSON.parse(run(['run', kind, 'describe', name, ...scope, '--format=json']));
+  const read = (kind, name) => {
+    let response;
+    try {
+      response = run([
+        'run',
+        kind,
+        'describe',
+        name,
+        ...scope,
+        '--format=json'
+      ]);
+    } catch {
+      throw new PreflightError(
+        `cannot read ${kind}/${name}; check deploy permissions`
+      );
+    }
+    try {
+      return JSON.parse(response);
+    } catch {
+      throw new PreflightError(
+        `invalid Cloud Run response for ${kind}/${name}`
+      );
+    }
+  };
   const digest = (image, repository = 'cloud-run-source-deploy/pf-mcp') => {
     const prefix = `${REGION}-docker.pkg.dev/${project}/${repository}@sha256:`;
     if (
       !image?.startsWith(prefix) ||
       !/^[a-f0-9]{64}$/.test(image.slice(prefix.length))
     )
-      throw Error('Unverified image');
+      throw new PreflightError('Unverified image');
     return image;
   };
   const servingImage = () => {
     const service = read('services', 'pf-mcp');
     if (!settled(service))
-      throw Error('Public pfMCP is not healthy and settled');
+      throw new PreflightError('Public pfMCP is not healthy and settled');
     const name = service.status.latestReadyRevisionName;
-    if (!/^pf-mcp-[a-z0-9-]+$/.test(name)) throw Error('Unexpected revision');
+    if (!/^pf-mcp-[a-z0-9-]+$/.test(name))
+      throw new PreflightError('Unexpected revision');
     const revision = read('revisions', name);
-    if (!ready(revision)) throw Error('Public revision is not ready');
+    if (!ready(revision))
+      throw new PreflightError('Public revision is not ready');
     const containers = revision.spec?.containers;
     const ingress = containers?.filter((container) => container.ports?.length);
     if (ingress?.length !== 1 || !ingress[0].name)
-      throw Error('Ambiguous ingress');
+      throw new PreflightError('Ambiguous ingress');
     const statuses = revision.status.containerStatuses;
     const image = statuses?.length
       ? statuses.filter((container) => container.name === ingress[0].name)
       : [{ imageDigest: revision.status.imageDigest }];
     if (image.length !== 1 || image[0].imageDigest !== ingress[0].image)
-      throw Error('Unverified ingress image');
+      throw new PreflightError('Unverified ingress image');
     return digest(image[0].imageDigest);
   };
   const inspect = () => {
@@ -76,7 +102,7 @@ export function refreshSidecar(project, run, log = console.log) {
       sidecar?.args?.join(' ') !== '-m src.servers.google_worker' ||
       !worker
     )
-      throw Error('Private worker unavailable or unexpected');
+      throw new PreflightError('Private worker unavailable or unexpected');
     digest(sidecar.image);
     // A new revision must not re-resolve a mutable Node image behind our back.
     digest(worker.image, 'workflow-api/google-worker');
@@ -94,9 +120,11 @@ export function refreshSidecar(project, run, log = console.log) {
     try {
       before = inspect();
       image = servingImage();
-    } catch {
+    } catch (error) {
       return warning(
-        'cannot resolve a healthy same-environment public digest or inspect the private worker (check readiness and deploy permissions)'
+        error instanceof PreflightError
+          ? error.message
+          : 'unexpected preflight failure; inspect the release state'
       );
     }
     log(`pfMCP sidecar ${project}: old=${before.sidecar.image} new=${image}`);
